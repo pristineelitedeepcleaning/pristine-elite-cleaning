@@ -1,0 +1,785 @@
+/* ==========================================================================
+   Pristine Elite Deep Cleaning — Shared Interactive Logic (Multi-page)
+   Dynamic Seat-wise & BHK-wise Rate Estimator + Real Lead APIs
+   ========================================================================== */
+
+(() => {
+  const DATA = window.PRISTINE_DATA;
+  if (!DATA) return;
+
+  const BUSINESS = DATA.business;
+  const SERVICES = DATA.services;
+  const ADDONS = DATA.addons;
+  const basePath = document.body.dataset.basePath || '';
+
+  const getServiceByName = (name) =>
+    SERVICES.find((s) => s.name === name) || SERVICES[0];
+
+  const getServiceBySlug = (slug) =>
+    SERVICES.find((s) => s.slug === slug);
+
+  const escapeHTML = (str = '') =>
+    String(str).replace(/[&<>"']/g, (ch) => (
+      { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
+    ));
+
+  const normalizeIndianPhone = (value = '') => {
+    const digits = String(value).replace(/\D/g, '');
+    if (digits.length === 12 && digits.startsWith('91')) return digits.slice(2);
+    if (digits.length === 11 && digits.startsWith('0')) return digits.slice(1);
+    return digits;
+  };
+
+  const isValidIndianPhone = (value = '') => /^[6-9]\d{9}$/.test(normalizeIndianPhone(value));
+
+  const formatINR = (amount) => `₹${Number(amount).toLocaleString('en-IN')}`;
+
+  const buildWhatsAppLink = (message) =>
+    `https://wa.me/${BUSINESS.whatsappNumber}?text=${encodeURIComponent(message)}`;
+
+  const LEGAL_CONTENT = {
+    privacy: {
+      title: 'Privacy Policy',
+      html: `
+        <p>At <strong>${BUSINESS.name}</strong>, we respect your privacy and only collect details necessary to schedule and complete your cleaning request.</p>
+        <h4>Information We Collect</h4>
+        <p>When you submit a booking or callback form, we store your name, phone number, locality/area, selected service, size/seat option, and preferred slot.</p>
+        <h4>How We Use It</h4>
+        <p>Your information is used strictly to confirm appointments, provide price estimates, and coordinate service delivery. We never sell or share your personal data with third-party marketers.</p>
+        <h4>Contact for Data Requests</h4>
+        <p>Email <a href="mailto:${BUSINESS.email}" style="text-decoration: underline;">${BUSINESS.email}</a> or call <a href="tel:${BUSINESS.phoneRaw}" style="text-decoration: underline;">${BUSINESS.phoneDisplay}</a> to update or remove your details.</p>
+      `,
+    },
+    terms: {
+      title: 'Terms of Service',
+      html: `
+        <p>By booking a service with <strong>${BUSINESS.name}</strong> in Ahmedabad, you agree to the following service guidelines.</p>
+        <h4>Estimates &amp; Payment</h4>
+        <p>Displayed BHK-wise, seat-wise, count-wise, and area-wise prices are starting estimates for standard conditions. Any extra work is confirmed upfront before starting. Payment is due after inspection via UPI, bank transfer, or cash.</p>
+        <h4>Access &amp; Utilities</h4>
+        <p>Please ensure running water and electricity are available at the premises. We recommend storing valuables and fragile items safely before our team arrives.</p>
+        <h4>Rescheduling</h4>
+        <p>Reschedule or cancel free of charge by calling or messaging ${BUSINESS.phoneDisplay} at least 4 hours prior to your slot.</p>
+      `,
+    },
+  };
+
+  // Dynamic Copyright Year
+  const yearEl = document.getElementById('copyrightYear');
+  if (yearEl) {
+    yearEl.textContent = String(Math.max(2026, new Date().getFullYear()));
+  }
+
+  // Sticky Header
+  const header = document.getElementById('siteHeader');
+  if (header) {
+    window.addEventListener('scroll', () => {
+      header.classList.toggle('scrolled', window.scrollY > 12);
+    }, { passive: true });
+  }
+
+  // Active Nav Spy (homepage only)
+  if (document.body.dataset.page === 'home') {
+    const navLinks = document.querySelectorAll('.nav-link[data-nav]');
+    const sections = ['home', 'services', 'pricing', 'reviews', 'about', 'gallery', 'faq', 'contact']
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+
+    const setActiveNav = (id) => {
+      navLinks.forEach((link) => {
+        link.classList.toggle('active', link.dataset.nav === id);
+      });
+    };
+
+    const navObserver = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]) setActiveNav(visible[0].target.id);
+      },
+      { rootMargin: '-32% 0px -52% 0px', threshold: [0.05, 0.25, 0.5] }
+    );
+    sections.forEach((section) => navObserver.observe(section));
+  }
+
+  // Mobile Drawer
+  const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+  const mobileDrawer = document.getElementById('mobileDrawer');
+  const menuIconOpen = document.getElementById('menuIconOpen');
+  const menuIconClose = document.getElementById('menuIconClose');
+
+  const syncDrawerOffset = () => {
+    if (!header) return;
+    const bottom = Math.max(0, Math.round(header.getBoundingClientRect().bottom));
+    document.documentElement.style.setProperty('--drawer-top', `${bottom}px`);
+  };
+
+  window.addEventListener('resize', syncDrawerOffset, { passive: true });
+  window.addEventListener('scroll', syncDrawerOffset, { passive: true });
+  syncDrawerOffset();
+
+  const toggleMobileMenu = (forceOpen) => {
+    if (!mobileDrawer || !mobileMenuBtn) return;
+    syncDrawerOffset();
+    const open = typeof forceOpen === 'boolean' ? forceOpen : !mobileDrawer.classList.contains('open');
+    mobileDrawer.classList.toggle('open', open);
+    mobileDrawer.setAttribute('aria-hidden', String(!open));
+    mobileMenuBtn.setAttribute('aria-expanded', String(open));
+    if (menuIconOpen) menuIconOpen.toggleAttribute('hidden', open);
+    if (menuIconClose) menuIconClose.toggleAttribute('hidden', !open);
+    if (!document.querySelector('.modal-backdrop.open')) {
+      document.body.style.overflow = open ? 'hidden' : '';
+    }
+  };
+
+  mobileMenuBtn?.addEventListener('click', () => toggleMobileMenu());
+  mobileDrawer?.addEventListener('click', (e) => {
+    if (e.target === mobileDrawer || e.target.closest('a')) toggleMobileMenu(false);
+  });
+
+  // Toast Helper
+  const toastEl = document.getElementById('toast');
+  const toastText = document.getElementById('toastText');
+  let toastTimer;
+
+  const showToast = (msg) => {
+    if (!toastEl || !toastText) return;
+    toastText.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 4200);
+  };
+
+  // Inline Form Error Helper
+  const setFormError = (el, msg) => {
+    if (!el) return;
+    el.textContent = msg || '';
+    el.hidden = !msg;
+  };
+
+  // Modal Helpers
+  const allModals = document.querySelectorAll('.modal-backdrop');
+  let lastFocusedEl = null;
+
+  const openModal = (modalEl) => {
+    if (!modalEl) return;
+    lastFocusedEl = document.activeElement;
+    modalEl.classList.add('open');
+    modalEl.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    const focusTarget = modalEl.querySelector('select, input, button:not(.modal-close), .modal-close');
+    if (focusTarget) setTimeout(() => focusTarget.focus(), 60);
+  };
+
+  const closeAllModals = (restoreFocus = true) => {
+    const anyOpen = Boolean(document.querySelector('.modal-backdrop.open'));
+    allModals.forEach((m) => {
+      m.classList.remove('open');
+      m.setAttribute('aria-hidden', 'true');
+    });
+    if (!mobileDrawer?.classList.contains('open')) {
+      document.body.style.overflow = '';
+    }
+    if (restoreFocus && anyOpen && lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
+      lastFocusedEl.focus();
+      lastFocusedEl = null;
+    }
+  };
+
+  document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+    btn.addEventListener('click', () => closeAllModals(true));
+  });
+  allModals.forEach((backdrop) => {
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) closeAllModals(true);
+    });
+  });
+  // Desktop Services Dropdown Toggle (click + outside close + Escape)
+  const navDropdown = document.querySelector('.nav-dropdown');
+  const navDropdownTrigger = document.querySelector('.nav-dropdown-trigger');
+
+  const closeNavDropdown = () => {
+    navDropdown?.classList.remove('open');
+    navDropdownTrigger?.setAttribute('aria-expanded', 'false');
+  };
+
+  navDropdownTrigger?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = !navDropdown.classList.contains('open');
+    navDropdown.classList.toggle('open', open);
+    navDropdownTrigger.setAttribute('aria-expanded', String(open));
+  });
+
+  document.addEventListener('click', (e) => {
+    if (navDropdown && !navDropdown.contains(e.target)) closeNavDropdown();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeAllModals(true);
+      toggleMobileMenu(false);
+      closeNavDropdown();
+    }
+  });
+
+  // ========================================================================
+  // Shared Booking Modal (Dynamic Seat-wise / BHK-wise / Count-wise Pricing)
+  // ========================================================================
+  const bookingModal = document.getElementById('bookingModal');
+  const bookingModalBody = document.getElementById('bookingModalBody');
+
+  const getBookingFormHTML = () => {
+    const serviceOptions = SERVICES.map(
+      (s) => `<option value="${escapeHTML(s.name)}">${escapeHTML(s.name)} (from ${escapeHTML(s.priceFrom)})</option>`
+    ).join('');
+    const addonHTML = ADDONS.map(
+      (a) => `
+        <label class="addon-chip">
+          <input type="checkbox" name="addons" value="${escapeHTML(a.label)}" data-price="${a.price}" />
+          <span>${escapeHTML(a.label)} (+${formatINR(a.price)})</span>
+        </label>
+      `
+    ).join('');
+
+    return `
+      <form id="bookingForm" novalidate>
+        <div class="form-error" id="bookingError" role="alert" hidden></div>
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="bService">Select Service</label>
+            <select id="bService" name="service" required>${serviceOptions}</select>
+          </div>
+          <div class="form-group">
+            <label for="bVariant" id="bVariantLabel">Select Option</label>
+            <select id="bVariant" name="property" required></select>
+          </div>
+          <div class="form-group">
+            <label for="bDate">Preferred Date</label>
+            <input id="bDate" name="date" type="date" required />
+          </div>
+          <div class="form-group">
+            <label for="bSlot">Preferred Time Slot</label>
+            <select id="bSlot" name="slot">
+              <option value="Morning (9:00 AM - 12:00 PM)">Morning (9:00 AM - 12:00 PM)</option>
+              <option value="Afternoon (12:30 PM - 3:30 PM)">Afternoon (12:30 PM - 3:30 PM)</option>
+              <option value="Evening (4:00 PM - 7:00 PM)">Evening (4:00 PM - 7:00 PM)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="bPhone">Mobile Number</label>
+            <input id="bPhone" name="phone" type="tel" inputmode="numeric" placeholder="97247 24011" required autocomplete="tel" />
+          </div>
+          <div class="form-group full">
+            <label>Optional Add-ons</label>
+            <div class="addon-chips" id="bookingAddons">${addonHTML}</div>
+          </div>
+          <div class="form-group">
+            <label for="bName">Full Name</label>
+            <input id="bName" name="name" type="text" placeholder="e.g. Rohan Patel" required autocomplete="name" />
+          </div>
+          <div class="form-group">
+            <label for="bArea">Locality / Area</label>
+            <input id="bArea" name="area" type="text" placeholder="e.g. Bodakdev / Bopal" required />
+          </div>
+          <div class="form-group full">
+            <label for="bAddress">Complete Address &amp; Landmark</label>
+            <textarea id="bAddress" name="address" class="address-textarea" placeholder="House/Flat No., Society/Building Name, Street, Near Landmark" required autocomplete="street-address"></textarea>
+          </div>
+        </div>
+        <div class="estimate-banner" aria-live="polite">
+          <div>
+            <div class="estimate-label">Estimated Total</div>
+            <div class="estimate-duration" id="estimateDuration">Approx. 5–6 Hours</div>
+          </div>
+          <div class="estimate-price" id="estimatePrice">₹4,499</div>
+        </div>
+        <div class="form-submit-row">
+          <span class="form-note">Pay only after inspection &amp; satisfaction.</span>
+          <button type="submit" class="btn btn-primary" id="bookingSubmitBtn">Confirm Booking &rarr;</button>
+        </div>
+      </form>
+    `;
+  };
+
+  const populateVariants = (serviceName, preferredVariantLabel) => {
+    const service = getServiceByName(serviceName);
+    const labelEl = document.getElementById('bVariantLabel');
+    const selectEl = document.getElementById('bVariant');
+    if (!service || !selectEl) return;
+
+    if (labelEl) labelEl.textContent = service.unitLabel;
+    selectEl.innerHTML = service.variants
+      .map((v) => {
+        const priceTag = v.price === null ? 'Custom' : formatINR(v.price);
+        return `<option value="${escapeHTML(v.label)}">${escapeHTML(v.label)} — ${priceTag}</option>`;
+      })
+      .join('');
+
+    if (preferredVariantLabel && service.variants.some((v) => v.label === preferredVariantLabel)) {
+      selectEl.value = preferredVariantLabel;
+    } else {
+      const pop = service.variants.find((v) => v.popular);
+      if (pop) selectEl.value = pop.label;
+    }
+  };
+
+  const setMinBookingDate = () => {
+    const dateInput = document.getElementById('bDate');
+    if (dateInput) {
+      const today = new Date();
+      const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+      dateInput.min = iso;
+      if (!dateInput.value) dateInput.value = iso;
+    }
+  };
+
+  const getCurrentEstimate = () => {
+    const serviceName = document.getElementById('bService')?.value || SERVICES[0].name;
+    const variantLabel = document.getElementById('bVariant')?.value || '';
+    const service = getServiceByName(serviceName);
+    const variant = service.variants.find((v) => v.label === variantLabel) || service.variants[0];
+    const addons = Array.from(document.querySelectorAll('#bookingAddons input[type="checkbox"]:checked')).map((cb) => ({
+      label: cb.value,
+      price: Number(cb.dataset.price || 0),
+    }));
+    const addonTotal = addons.reduce((sum, a) => sum + a.price, 0);
+
+    if (variant.price === null) {
+      return {
+        text: addonTotal > 0 ? `Custom + ${formatINR(addonTotal)}` : 'Custom Quote',
+        duration: variant.duration,
+        addons: addons.map((a) => a.label),
+      };
+    }
+    return {
+      text: formatINR(variant.price + addonTotal),
+      duration: `${variant.duration} · ${variant.crew}`,
+      addons: addons.map((a) => a.label),
+    };
+  };
+
+  const updateEstimateUI = () => {
+    const priceEl = document.getElementById('estimatePrice');
+    const durEl = document.getElementById('estimateDuration');
+    if (!priceEl || !durEl) return;
+    const est = getCurrentEstimate();
+    priceEl.textContent = est.text;
+    durEl.textContent = est.addons.length > 0
+      ? `${est.duration} · +${est.addons.length} add-on${est.addons.length > 1 ? 's' : ''}`
+      : est.duration;
+  };
+
+  const wireBookingForm = (preselectedService, preselectedVariant) => {
+    if (!bookingModalBody) return;
+    bookingModalBody.innerHTML = getBookingFormHTML();
+
+    const form = document.getElementById('bookingForm');
+    const serviceEl = document.getElementById('bService');
+    const variantEl = document.getElementById('bVariant');
+    const errorEl = document.getElementById('bookingError');
+    const submitBtn = document.getElementById('bookingSubmitBtn');
+
+    if (preselectedService) serviceEl.value = preselectedService;
+    populateVariants(serviceEl.value, preselectedVariant);
+    setMinBookingDate();
+    updateEstimateUI();
+
+    serviceEl.addEventListener('change', () => {
+      populateVariants(serviceEl.value);
+      updateEstimateUI();
+    });
+    variantEl.addEventListener('change', updateEstimateUI);
+    form.querySelectorAll('#bookingAddons input[type="checkbox"]').forEach((cb) => {
+      cb.addEventListener('change', updateEstimateUI);
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setFormError(errorEl, '');
+
+      const name = form.name.value.trim();
+      const area = form.area.value.trim();
+      const address = form.address.value.trim();
+      const phone = form.phone.value.trim();
+      const service = serviceEl.value;
+      const property = variantEl.value;
+      const date = form.date.value;
+      const slot = form.slot.value;
+      const est = getCurrentEstimate();
+
+      if (name.length < 2) {
+        setFormError(errorEl, 'Please enter your full name.');
+        form.name.focus();
+        return;
+      }
+      if (!isValidIndianPhone(phone)) {
+        setFormError(errorEl, 'Please enter a valid 10-digit Indian mobile number.');
+        form.phone.focus();
+        return;
+      }
+      if (area.length < 2) {
+        setFormError(errorEl, 'Please enter your locality / area in Ahmedabad.');
+        form.area.focus();
+        return;
+      }
+      if (address.length < 5) {
+        setFormError(errorEl, 'Please enter your complete address (flat/house no., society, landmark).');
+        form.address.focus();
+        return;
+      }
+      if (!date) {
+        setFormError(errorEl, 'Please choose your preferred date.');
+        form.date.focus();
+        return;
+      }
+
+      const originalLabel = submitBtn.innerHTML;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Saving Booking...';
+
+      let refId = `PE-${Math.floor(10000 + Math.random() * 90000)}`;
+      let savedToServer = false;
+
+      try {
+        const endpoint = BUSINESS.formEndpoint || '/api/bookings';
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ name, area, address, phone, service, property, date, slot, addons: est.addons, estimate: est.text }),
+        });
+        const payload = await res.json().catch(() => ({}));
+        if (res.status === 404 || res.status === 405) {
+          // Static hosting (e.g. Cloudflare Pages without Functions): smooth WhatsApp handoff
+          savedToServer = false;
+        } else if (!res.ok) {
+          setFormError(errorEl, payload.error || 'Could not save booking. Please try again or WhatsApp us.');
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalLabel;
+          return;
+        } else {
+          refId = payload.refId || refId;
+          savedToServer = true;
+        }
+      } catch {
+        savedToServer = false;
+      }
+
+      const waText = [
+        `Hi ${BUSINESS.name}, I would like to confirm my booking:`,
+        `Ref ID: ${refId}`,
+        `Service: ${service}`,
+        `Option: ${property}`,
+        est.addons.length ? `Add-ons: ${est.addons.join(', ')}` : '',
+        `Estimate: ${est.text}`,
+        `Date: ${date} (${slot})`,
+        `Name: ${name}`,
+        `Area: ${area}`,
+        `Address: ${address}`,
+        `Phone: +91 ${normalizeIndianPhone(phone)}`,
+      ].filter(Boolean).join('\n');
+
+      const statusLine = savedToServer
+        ? `Thank you, <strong>${escapeHTML(name)}</strong>! Your booking request is saved. Tap WhatsApp below for instant confirmation.`
+        : `Thank you, <strong>${escapeHTML(name)}</strong>! Tap WhatsApp below to send this booking directly to our team.`;
+
+      bookingModalBody.innerHTML = `
+        <div class="booking-success">
+          <div class="success-icon" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <h4>Booking Request Confirmed</h4>
+          <p style="color: var(--text-muted); font-size: 0.94rem;">${statusLine}</p>
+          <div class="booking-summary-box">
+            <div><strong>Reference ID:</strong> ${escapeHTML(refId)}</div>
+            <div><strong>Service:</strong> ${escapeHTML(service)}</div>
+            <div><strong>Selected Option:</strong> ${escapeHTML(property)}</div>
+            ${est.addons.length ? `<div><strong>Add-ons:</strong> ${escapeHTML(est.addons.join(', '))}</div>` : ''}
+            <div><strong>Estimated Total:</strong> ${escapeHTML(est.text)}</div>
+            <div><strong>Preferred Date:</strong> ${escapeHTML(date)}</div>
+            <div><strong>Time Slot:</strong> ${escapeHTML(slot)}</div>
+            <div><strong>Name:</strong> ${escapeHTML(name)}</div>
+            <div><strong>Area:</strong> ${escapeHTML(area)}</div>
+            <div><strong>Address:</strong> ${escapeHTML(address)}</div>
+            <div><strong>Phone:</strong> +91 ${escapeHTML(normalizeIndianPhone(phone))}</div>
+          </div>
+          <div class="booking-success-actions">
+            <a href="${buildWhatsAppLink(waText)}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-full">Send Instant Confirmation on WhatsApp</a>
+            <button type="button" class="btn btn-primary btn-full" id="doneBookingBtn">Done</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('doneBookingBtn').addEventListener('click', () => {
+        closeAllModals(true);
+        showToast(`Booking ${refId} saved! We will call you soon.`);
+      });
+    });
+  };
+
+  const launchBooking = (preselectedService, preselectedVariant) => {
+    const defaultServiceSlug = document.body.dataset.serviceSlug;
+    const resolvedService = preselectedService || (defaultServiceSlug ? getServiceBySlug(defaultServiceSlug)?.name : undefined);
+    wireBookingForm(resolvedService, preselectedVariant);
+    toggleMobileMenu(false);
+    closeAllModals(false);
+    openModal(bookingModal);
+  };
+
+  document.addEventListener('click', (e) => {
+    const openBtn = e.target.closest('[data-open-booking]');
+    if (openBtn) {
+      e.preventDefault();
+      launchBooking();
+      return;
+    }
+    const presetBtn = e.target.closest('[data-book-service]');
+    if (presetBtn) {
+      e.preventDefault();
+      launchBooking(presetBtn.dataset.bookService, presetBtn.dataset.bookVariant);
+    }
+  });
+
+  // ========================================================================
+  // Homepage Interactive Tabbed Rate Table (Seat-wise / BHK-wise)
+  // ========================================================================
+  const pricingTabs = document.getElementById('pricingTabs');
+  const rateTableWrap = document.getElementById('rateTableWrap');
+
+  const renderRateTable = (service) => {
+    if (!rateTableWrap || !service) return;
+    const rows = service.variants
+      .map((v) => `
+        <tr class="${v.popular ? 'popular-row' : ''}">
+          <td>
+            <div class="rate-variant-name">
+              <span>${escapeHTML(v.label)}</span>
+              ${v.popular ? '<span class="rate-popular-pill">Popular</span>' : ''}
+            </div>
+            <span class="rate-sub-note">${escapeHTML(v.note)}</span>
+          </td>
+          <td>${escapeHTML(v.duration)}</td>
+          <td>${escapeHTML(v.crew)}</td>
+          <td class="rate-price-cell">${v.price === null ? 'Custom Quote' : formatINR(v.price)}</td>
+          <td>
+            <button type="button" class="btn btn-primary rate-book-btn" data-book-service="${escapeHTML(service.name)}" data-book-variant="${escapeHTML(v.label)}">Book &rarr;</button>
+          </td>
+        </tr>
+      `)
+      .join('');
+
+    rateTableWrap.innerHTML = `
+      <div class="rate-table-head">
+        <h3>${escapeHTML(service.name)} &mdash; Rate Card</h3>
+        <a href="${basePath}services/${escapeHTML(service.slug)}.html">View Full Service Details &rarr;</a>
+      </div>
+      <div class="rate-table-scroll">
+        <table class="rate-table">
+          <thead>
+            <tr>
+              <th>${escapeHTML(service.unitHeader)}</th>
+              <th>Duration</th>
+              <th>Crew</th>
+              <th>Estimated Rate</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    `;
+  };
+
+  if (pricingTabs && rateTableWrap) {
+    pricingTabs.innerHTML = SERVICES.map(
+      (s, i) => `
+        <button type="button" class="pricing-tab${i === 0 ? ' active' : ''}" role="tab" aria-selected="${i === 0}" data-rate-slug="${escapeHTML(s.slug)}">
+          ${escapeHTML(s.shortName)}
+        </button>
+      `
+    ).join('');
+
+    renderRateTable(SERVICES[0]);
+
+    pricingTabs.addEventListener('click', (e) => {
+      const tab = e.target.closest('.pricing-tab');
+      if (!tab) return;
+      const service = getServiceBySlug(tab.dataset.rateSlug);
+      if (!service) return;
+      pricingTabs.querySelectorAll('.pricing-tab').forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle('active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+      renderRateTable(service);
+    });
+  }
+
+  // Catalog Page Filter (services.html)
+  const catalogFilters = document.getElementById('catalogFilters');
+  if (catalogFilters) {
+    const cards = document.querySelectorAll('[data-service-cat]');
+    catalogFilters.addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-btn');
+      if (!btn) return;
+      const filter = btn.dataset.filter;
+      catalogFilters.querySelectorAll('.filter-btn').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      cards.forEach((card) => {
+        card.style.display = filter === 'all' || card.dataset.serviceCat === filter ? '' : 'none';
+      });
+    });
+  }
+
+  // Gallery Filtering & Keyboard-Accessible Lightbox (homepage)
+  const filterBtns = document.querySelectorAll('#gallery .filter-btn');
+  const galleryCards = document.querySelectorAll('.gallery-card');
+  const lightboxModal = document.getElementById('lightboxModal');
+  const lightboxImg = document.getElementById('lightboxImg');
+  const lightboxTitle = document.getElementById('lightboxTitle');
+  const lightboxLabel = document.getElementById('lightboxLabel');
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const filter = btn.dataset.filter;
+      filterBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      galleryCards.forEach((card) => {
+        card.style.display = filter === 'all' || card.dataset.category === filter ? 'block' : 'none';
+      });
+    });
+  });
+
+  const openLightbox = (card) => {
+    if (!lightboxModal) return;
+    const img = card.querySelector('img');
+    lightboxImg.src = img.src;
+    lightboxImg.alt = img.alt;
+    lightboxTitle.textContent = card.dataset.title || '';
+    lightboxLabel.textContent = card.dataset.label || '';
+    openModal(lightboxModal);
+  };
+
+  galleryCards.forEach((card) => {
+    card.addEventListener('click', () => openLightbox(card));
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openLightbox(card);
+      }
+    });
+  });
+
+  // Legal Modal
+  const legalModal = document.getElementById('legalModal');
+  const legalTitle = document.getElementById('legalTitle');
+  const legalBody = document.getElementById('legalBody');
+
+  document.querySelectorAll('[data-open-legal]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const content = LEGAL_CONTENT[btn.dataset.openLegal];
+      if (!content || !legalModal) return;
+      legalTitle.textContent = content.title;
+      legalBody.innerHTML = content.html;
+      openModal(legalModal);
+    });
+  });
+
+  // Contact Form
+  const contactForm = document.getElementById('contactForm');
+  const contactError = document.getElementById('contactError');
+  const contactSubmitBtn = document.getElementById('contactSubmitBtn');
+
+  if (contactForm) {
+    contactForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setFormError(contactError, '');
+
+      const name = contactForm.name.value.trim();
+      const phone = contactForm.phone.value.trim();
+      const service = contactForm.service.value;
+      const area = contactForm.area.value.trim();
+      const message = contactForm.message.value.trim();
+
+      if (name.length < 2) {
+        setFormError(contactError, 'Please enter your full name.');
+        contactForm.name.focus();
+        return;
+      }
+      if (!isValidIndianPhone(phone)) {
+        setFormError(contactError, 'Please enter a valid 10-digit Indian mobile number.');
+        contactForm.phone.focus();
+        return;
+      }
+
+      const originalLabel = contactSubmitBtn.innerHTML;
+      contactSubmitBtn.disabled = true;
+      contactSubmitBtn.textContent = 'Sending...';
+
+      try {
+        const endpoint = BUSINESS.formEndpoint || '/api/contact';
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ name, phone, service, area, message }),
+        });
+        const payload = await res.json().catch(() => ({}));
+        if (res.status === 404 || res.status === 405) {
+          const waText = [
+            `Hi ${BUSINESS.name}, I would like a callback:`,
+            `Name: ${name}`,
+            `Phone: +91 ${normalizeIndianPhone(phone)}`,
+            `Service: ${service}`,
+            area ? `Area: ${area}` : '',
+            message ? `Notes: ${message}` : '',
+          ].filter(Boolean).join('\n');
+          window.open(buildWhatsAppLink(waText), '_blank', 'noopener');
+          contactForm.reset();
+          showToast(`Thanks ${name}! Opening WhatsApp to send your inquiry directly.`);
+          return;
+        }
+        if (!res.ok) {
+          setFormError(contactError, payload.error || 'Could not send inquiry. Please call or WhatsApp us.');
+          return;
+        }
+        contactForm.reset();
+        showToast(`Thanks ${name}! Request ${payload.refId || ''} received — we will call you shortly.`);
+      } catch {
+        const waText = [
+          `Hi ${BUSINESS.name}, I would like a callback:`,
+          `Name: ${name}`,
+          `Phone: +91 ${normalizeIndianPhone(phone)}`,
+          `Service: ${service}`,
+          area ? `Area: ${area}` : '',
+          message ? `Notes: ${message}` : '',
+        ].filter(Boolean).join('\n');
+        setFormError(contactError, '');
+        showToast(`Please tap WhatsApp or call ${BUSINESS.phoneDisplay} to confirm your inquiry.`);
+        window.open(buildWhatsAppLink(waText), '_blank', 'noopener');
+      } finally {
+        contactSubmitBtn.disabled = false;
+        contactSubmitBtn.innerHTML = originalLabel;
+      }
+    });
+  }
+
+  // Scroll Reveal
+  const revealObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.08 }
+  );
+  document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+})();

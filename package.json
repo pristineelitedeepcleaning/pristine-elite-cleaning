@@ -1,0 +1,10 @@
+{
+  "name": "pristine-elite-deep-cleaning",
+  "version": "1.0.0",
+  "description": "Pristine Elite Deep Cleaning - Luxury Home & Commercial Deep Cleaning Website",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs"
+  }
+}

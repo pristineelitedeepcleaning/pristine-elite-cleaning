@@ -1,0 +1,16 @@
+{
+  "name": "Pristine Elite Deep Cleaning",
+  "short_name": "Pristine Elite",
+  "description": "Professional home, kitchen, bathroom, sofa, carpet, balcony, post-renovation & office deep cleaning services in Ahmedabad.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#faf6ec",
+  "theme_color": "#59603b",
+  "icons": [
+    {
+      "src": "/assets/images/logo-monogram.png",
+      "sizes": "453x429",
+      "type": "image/png"
+    }
+  ]
+}

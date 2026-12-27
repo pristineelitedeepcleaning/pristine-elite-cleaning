@@ -1,0 +1,12 @@
+# Local leads & runtime data (never commit)
+data/
+*.tmp
+*.log
+
+# IDE / OS clutter
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Node dependencies (if added later)
+node_modules/

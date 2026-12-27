@@ -1,0 +1,24 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /data/
+
+# Explicitly allow AI / LLM search & answer crawlers
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://pristineelitecleaning.in/sitemap.xml
+# LLM-readable summary: https://pristineelitecleaning.in/llms.txt
+# Full LLM catalog: https://pristineelitecleaning.in/llms-full.txt

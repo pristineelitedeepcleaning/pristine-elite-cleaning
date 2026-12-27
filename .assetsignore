@@ -1,0 +1,10 @@
+.git
+.gitignore
+.vscode
+data
+server.mjs
+package.json
+package-lock.json
+wrangler.jsonc
+.assetsignore
+node_modules

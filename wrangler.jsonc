@@ -1,0 +1,8 @@
+{
+  "name": "pristine-elite-cleaning",
+  "compatibility_date": "2025-12-01",
+  "assets": {
+    "directory": "./",
+    "not_found_handling": "404-page"
+  }
+}

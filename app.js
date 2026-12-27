@@ -78,22 +78,52 @@
     }, { passive: true });
   }
 
-  // Clean URL & smooth scroll to top for Home / Logo clicks (no ugly /#home jump!)
-  if (document.body.dataset.page === 'home' && window.location.hash === '#home') {
-    history.replaceState(null, '', window.location.pathname + window.location.search);
-    window.scrollTo({ top: 0, behavior: 'auto' });
+  // Clean URL & exact sticky-header-aware smooth scroll for ALL same-page links
+  const scrollToCleanTarget = (el) => {
+    const headerHeight = header ? Math.round(header.getBoundingClientRect().height) : 82;
+    const top = Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY - headerHeight - 6));
+    window.scrollTo({ top, behavior: 'smooth' });
+  };
+
+  if (document.body.dataset.page === 'home' && window.location.hash) {
+    const initialId = window.location.hash.slice(1);
+    if (initialId === 'home') {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    } else {
+      const target = document.getElementById(initialId);
+      if (target) {
+        setTimeout(() => scrollToCleanTarget(target), 80);
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+    }
   }
 
   document.addEventListener('click', (e) => {
     const homeLink = e.target.closest('a[href="#home"], a[data-home-top]');
-    if (!homeLink) return;
-    if (document.body.dataset.page === 'home') {
+    if (homeLink && document.body.dataset.page === 'home') {
       e.preventDefault();
       toggleMobileMenu(false);
+      closeNavDropdown();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (window.location.hash) {
         history.replaceState(null, '', window.location.pathname + window.location.search);
       }
+      return;
+    }
+
+    const hashLink = e.target.closest('a[href^="#"]');
+    if (!hashLink) return;
+    const href = hashLink.getAttribute('href');
+    if (!href || href === '#') return;
+    const target = document.getElementById(href.slice(1));
+    if (!target) return;
+    e.preventDefault();
+    toggleMobileMenu(false);
+    closeNavDropdown();
+    scrollToCleanTarget(target);
+    if (window.location.hash) {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
     }
   });
 
@@ -630,6 +660,7 @@
         t.classList.toggle('active', active);
         t.setAttribute('aria-selected', String(active));
       });
+      tab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
       renderRateTable(service);
     });
   }

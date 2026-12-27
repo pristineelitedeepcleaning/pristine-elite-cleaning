@@ -1331,6 +1331,141 @@ a {
   color: var(--cream-base);
 }
 
+/* Home Deep Cleaning 3-Package Cards (Classic / Premium / Elite) */
+.home-pkg-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  padding: 24px;
+}
+
+.home-pkg-card {
+  position: relative;
+  background-color: #ffffff;
+  border: 1px solid rgba(89, 96, 59, 0.18);
+  border-radius: var(--radius-md);
+  padding: 24px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.home-pkg-card.popular {
+  border: 2px solid var(--olive-main);
+  box-shadow: var(--shadow-md);
+}
+
+.home-pkg-badge {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: var(--olive-main);
+  color: var(--cream-base);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 12px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+.home-pkg-title {
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  color: var(--text-heading);
+}
+
+.home-pkg-tagline {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  margin-top: -8px;
+}
+
+.home-pkg-rates {
+  display: grid;
+  gap: 8px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.home-pkg-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.home-pkg-size {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--text-heading);
+}
+
+.home-pkg-price {
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: var(--olive-deep);
+}
+
+.home-pkg-highlights {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  flex: 1;
+}
+
+.home-pkg-highlights li {
+  position: relative;
+  padding-left: 18px;
+  font-size: 0.83rem;
+  color: var(--text-body);
+  line-height: 1.45;
+}
+
+.home-pkg-highlights li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--olive-main);
+  font-weight: 800;
+}
+
+.home-pkg-villa-bar {
+  margin: 0 24px 24px;
+  padding: 16px 20px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, #f3ecda 0%, #eae0c5 100%);
+  border: 1px solid rgba(158, 138, 82, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.home-pkg-villa-bar strong {
+  color: var(--olive-deep);
+  font-size: 0.96rem;
+  display: block;
+}
+
+.home-pkg-villa-bar span {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.home-pkg-villa-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .rate-table-wrap {
   background-color: var(--surface-card);
   border: 1px solid rgba(89, 96, 59, 0.18);
@@ -3252,6 +3387,13 @@ a {
    Responsive Breakpoints
    ========================================================================== */
 @media (max-width: 1100px) {
+  .home-pkg-grid {
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+  .home-pkg-villa-bar {
+    margin: 0 18px 18px;
+  }
   .inc-exc-grid {
     grid-template-columns: 1fr;
   }
@@ -3556,9 +3698,8 @@ a {
     grid-template-columns: 1fr auto;
     grid-template-areas:
       "name price"
-      "meta price"
       "cta cta";
-    gap: 6px 14px;
+    gap: 8px 14px;
     padding: 16px 18px;
     border-bottom: 1px solid var(--border-subtle);
     align-items: center;
@@ -3575,26 +3716,22 @@ a {
     grid-area: name;
   }
   .rate-table td:nth-child(2) {
-    grid-area: meta;
-    font-size: 0.78rem;
-    color: var(--text-muted);
-  }
-  .rate-table td:nth-child(3) {
-    display: none;
-  }
-  .rate-table td:nth-child(4) {
     grid-area: price;
     text-align: right;
-    font-size: 1.2rem;
+    font-size: 1.18rem;
     align-self: start;
   }
-  .rate-table td:nth-child(5) {
+  .rate-table td:nth-child(3) {
     grid-area: cta;
-    margin-top: 8px;
+    margin-top: 6px;
   }
-  .rate-table td:nth-child(5) .rate-book-btn {
+  .rate-table td:nth-child(3) .rate-book-btn {
     width: 100%;
     padding: 10px 16px;
+  }
+  .home-pkg-villa-actions,
+  .home-pkg-villa-actions .btn {
+    width: 100%;
   }
 
   /* Reviews summary pill & cards */

@@ -317,9 +317,9 @@
         <div class="estimate-banner" aria-live="polite">
           <div>
             <div class="estimate-label">Estimated Total</div>
-            <div class="estimate-duration" id="estimateDuration">Approx. 5–6 Hours</div>
+            <div class="estimate-duration" id="estimateAddonNote">Pay after inspection &amp; satisfaction</div>
           </div>
-          <div class="estimate-price" id="estimatePrice">₹4,499</div>
+          <div class="estimate-price" id="estimatePrice">₹6,499</div>
         </div>
         <div class="form-submit-row">
           <span class="form-note">Pay only after inspection &amp; satisfaction.</span>
@@ -374,27 +374,27 @@
 
     if (variant.price === null) {
       return {
-        text: addonTotal > 0 ? `Custom + ${formatINR(addonTotal)}` : 'Custom Quote',
-        duration: variant.duration,
+        text: addonTotal > 0 ? `Contact + ${formatINR(addonTotal)}` : 'Contact for Quote',
         addons: addons.map((a) => a.label),
       };
     }
     return {
       text: formatINR(variant.price + addonTotal),
-      duration: `${variant.duration} · ${variant.crew}`,
       addons: addons.map((a) => a.label),
     };
   };
 
   const updateEstimateUI = () => {
     const priceEl = document.getElementById('estimatePrice');
-    const durEl = document.getElementById('estimateDuration');
-    if (!priceEl || !durEl) return;
+    const noteEl = document.getElementById('estimateAddonNote');
+    if (!priceEl) return;
     const est = getCurrentEstimate();
     priceEl.textContent = est.text;
-    durEl.textContent = est.addons.length > 0
-      ? `${est.duration} · +${est.addons.length} add-on${est.addons.length > 1 ? 's' : ''}`
-      : est.duration;
+    if (noteEl) {
+      noteEl.textContent = est.addons.length > 0
+        ? `Includes ${est.addons.length} add-on${est.addons.length > 1 ? 's' : ''}`
+        : 'Pay after inspection & satisfaction';
+    }
   };
 
   const wireBookingForm = (preselectedService, preselectedVariant) => {
@@ -575,8 +575,60 @@
 
   const renderRateTable = (service) => {
     if (!rateTableWrap || !service) return;
+
+    // Special 3-Package Card Matrix for Home Deep Cleaning (Classic / Premium / Elite)
+    if (Array.isArray(service.packages) && service.packages.length > 0) {
+      const cardsHTML = service.packages
+        .map((pkg) => `
+          <div class="home-pkg-card${pkg.popular ? ' popular' : ''}">
+            ${pkg.popular ? '<span class="home-pkg-badge">Most Popular</span>' : ''}
+            <h4 class="home-pkg-title">${escapeHTML(pkg.name)}</h4>
+            <p class="home-pkg-tagline">${escapeHTML(pkg.tagline)}</p>
+            <div class="home-pkg-rates">
+              ${pkg.rates.map((r) => `
+                <div class="home-pkg-row">
+                  <span class="home-pkg-size">${escapeHTML(r.size)}</span>
+                  <span class="home-pkg-price">${formatINR(r.price)}</span>
+                  <button type="button" class="btn btn-primary rate-book-btn" data-book-service="${escapeHTML(service.name)}" data-book-variant="${escapeHTML(`${r.size} — ${pkg.name}`)}">Book</button>
+                </div>
+              `).join('')}
+            </div>
+            <ul class="home-pkg-highlights">
+              ${pkg.highlights.map((h) => `<li>${escapeHTML(h)}</li>`).join('')}
+            </ul>
+          </div>
+        `)
+        .join('');
+
+      rateTableWrap.innerHTML = `
+        <div class="rate-table-head">
+          <h3>${escapeHTML(service.name)} &mdash; Packages</h3>
+          <a href="/services/${escapeHTML(service.slug)}">View Full Service Details &rarr;</a>
+        </div>
+        <div class="home-pkg-grid">${cardsHTML}</div>
+        <div class="home-pkg-villa-bar">
+          <div>
+            <strong>4 BHK / 5 BHK / Villa / Bungalow?</strong>
+            <span>Contact us for a tailored custom estimate based on your floor area.</span>
+          </div>
+          <div class="home-pkg-villa-actions">
+            <a href="tel:${BUSINESS.phoneRaw}" class="btn btn-primary">Call ${BUSINESS.phoneDisplay}</a>
+            <a href="${buildWhatsAppLink(`Hi ${BUSINESS.name}, please share a quote for 4 BHK / 5 BHK / Villa deep cleaning.`)}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">WhatsApp Quote</a>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    // Standard 3-Column Rate Table (NO Duration, NO Crew!)
     const rows = service.variants
-      .map((v) => `
+      .map((v) => {
+        const isQuote = v.price === null;
+        const actionBtn = isQuote
+          ? `<a href="${buildWhatsAppLink(`Hi ${BUSINESS.name}, please share a quote for ${service.name} (${v.label}).`)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline rate-book-btn">Contact Us &rarr;</a>`
+          : `<button type="button" class="btn btn-primary rate-book-btn" data-book-service="${escapeHTML(service.name)}" data-book-variant="${escapeHTML(v.label)}">Book &rarr;</button>`;
+
+        return `
         <tr class="${v.popular ? 'popular-row' : ''}">
           <td>
             <div class="rate-variant-name">
@@ -585,14 +637,10 @@
             </div>
             <span class="rate-sub-note">${escapeHTML(v.note)}</span>
           </td>
-          <td>${escapeHTML(v.duration)}</td>
-          <td>${escapeHTML(v.crew)}</td>
-          <td class="rate-price-cell">${v.price === null ? 'Custom Quote' : formatINR(v.price)}</td>
-          <td>
-            <button type="button" class="btn btn-primary rate-book-btn" data-book-service="${escapeHTML(service.name)}" data-book-variant="${escapeHTML(v.label)}">Book &rarr;</button>
-          </td>
-        </tr>
-      `)
+          <td class="rate-price-cell">${isQuote ? 'Contact for Quote' : formatINR(v.price)}</td>
+          <td>${actionBtn}</td>
+        </tr>`;
+      })
       .join('');
 
     rateTableWrap.innerHTML = `
@@ -605,9 +653,7 @@
           <thead>
             <tr>
               <th>${escapeHTML(service.unitHeader)}</th>
-              <th>Duration</th>
-              <th>Crew</th>
-              <th>Estimated Rate</th>
+              <th>Rate</th>
               <th>Action</th>
             </tr>
           </thead>

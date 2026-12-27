@@ -7,7 +7,6 @@
 - Opening Hours: Mon–Sun, 8 AM – 8 PM
 - Primary Areas Served: SG Highway, Bodakdev, Prahlad Nagar, Sindhu Bhavan, Satellite, Bopal, Navrangpura, Science City, Thaltej, Vastrapur
 - Languages Supported: English, Hindi, Gujarati
-- Equipment: HEPA vacuums, single-disc floor scrubbers, hot-water extraction machines, steam sanitizers, biodegradable eco-safe cleaning solutions
 - Payment Policy: Zero advance payment; pay only after final supervisor walkthrough (UPI, bank transfer, cash)
 
 ## Optional Add-ons
@@ -18,7 +17,7 @@
 - Steam Disinfection: ₹349
 
 ## Home Deep Cleaning
-URL: https://pristineelitecleaning.in/services/home-deep-cleaning.html
+URL: https://pristineelitecleaning.in/services/home-deep-cleaning
 Category: Residential
 Starting Price: ₹2,999
 
@@ -75,7 +74,7 @@ A: Zero advance required. Pay only after our supervisor finishes the final walkt
 ---
 
 ## Kitchen Deep Cleaning
-URL: https://pristineelitecleaning.in/services/kitchen-cleaning.html
+URL: https://pristineelitecleaning.in/services/kitchen-cleaning
 Category: Residential
 Starting Price: ₹1,499
 
@@ -130,7 +129,7 @@ A: Compact kitchens take 2–2.5 hours, while standard modular or island kitchen
 ---
 
 ## Bathroom Deep Cleaning
-URL: https://pristineelitecleaning.in/services/bathroom-cleaning.html
+URL: https://pristineelitecleaning.in/services/bathroom-cleaning
 Category: Residential
 Starting Price: ₹699
 
@@ -185,7 +184,7 @@ A: Just remove loose toiletries, soaps, and towels so our staff can clean every 
 ---
 
 ## Sofa & Upholstery Cleaning
-URL: https://pristineelitecleaning.in/services/sofa-cleaning.html
+URL: https://pristineelitecleaning.in/services/sofa-cleaning
 Category: Upholstery
 Starting Price: ₹699
 
@@ -242,7 +241,7 @@ A: L-shape sectionals are priced transparently by seat count (5–6 seater at �
 ---
 
 ## Carpet & Mattress Cleaning
-URL: https://pristineelitecleaning.in/services/carpet-mattress-cleaning.html
+URL: https://pristineelitecleaning.in/services/carpet-mattress-cleaning
 Category: Upholstery
 Starting Price: ₹599
 
@@ -296,7 +295,7 @@ A: No — strong vacuum extraction pulls excess water immediately and our botani
 ---
 
 ## Window & Balcony Cleaning
-URL: https://pristineelitecleaning.in/services/window-balcony-cleaning.html
+URL: https://pristineelitecleaning.in/services/window-balcony-cleaning
 Category: Residential
 Starting Price: ₹899
 
@@ -348,7 +347,7 @@ A: Once every 2–3 months keeps dust, pollen, and monsoon grime away from track
 ---
 
 ## Post-Renovation & Move-In Cleaning
-URL: https://pristineelitecleaning.in/services/post-renovation-cleaning.html
+URL: https://pristineelitecleaning.in/services/post-renovation-cleaning
 Category: Residential
 Starting Price: ₹3,999
 
@@ -402,7 +401,7 @@ A: Typically 5 trained specialists plus a supervisor finish a 3 BHK post-renovat
 ---
 
 ## Office & Commercial Cleaning
-URL: https://pristineelitecleaning.in/services/office-commercial-cleaning.html
+URL: https://pristineelitecleaning.in/services/office-commercial-cleaning
 Category: Commercial
 Starting Price: ₹2,999
 

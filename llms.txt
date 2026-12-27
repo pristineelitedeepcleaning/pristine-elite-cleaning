@@ -11,17 +11,23 @@
 - Payment: Pay after inspection & satisfaction (UPI, Bank Transfer, Cash)
 
 ## Services & Starting Rates
-- [Home Deep Cleaning](https://pristineelitecleaning.in/services/home-deep-cleaning.html): From ₹2,999 (Home Size, 3–9 Hours) — Complete top-to-bottom sanitization for a spotless, healthier home.
-- [Kitchen Deep Cleaning](https://pristineelitecleaning.in/services/kitchen-cleaning.html): From ₹1,499 (Kitchen Type, 2–5 Hours) — Heavy oil, soot, and grease removal with food-safe sanitization.
-- [Bathroom Deep Cleaning](https://pristineelitecleaning.in/services/bathroom-cleaning.html): From ₹699 (Bathroom Count, 1–4 Hours) — Hard-water stain removal, tile grout scrubbing & steam disinfection.
-- [Sofa & Upholstery Cleaning](https://pristineelitecleaning.in/services/sofa-cleaning.html): From ₹699 (Seat Count / Type, 1.5–3.5 Hours) — Seat-wise shampooing & hot-water extraction for spotless sofas.
-- [Carpet & Mattress Cleaning](https://pristineelitecleaning.in/services/carpet-mattress-cleaning.html): From ₹599 (Item / Size, 1.5–3 Hours) — Allergen-free steam extraction for rugs, carpets & sleeping mattresses.
-- [Window & Balcony Cleaning](https://pristineelitecleaning.in/services/window-balcony-cleaning.html): From ₹899 (Area Count, 1.5–4 Hours) — Streak-free glass, dust-free sliding tracks & pressure-washed balconies.
-- [Post-Renovation & Move-In Cleaning](https://pristineelitecleaning.in/services/post-renovation-cleaning.html): From ₹3,999 (Home Size, 5–10 Hours) — Paint-spot, cement-dust & plaster removal before you move in.
-- [Office & Commercial Cleaning](https://pristineelitecleaning.in/services/office-commercial-cleaning.html): From ₹2,999 (Office Size / Area, 3–8 Hours) — After-hours & weekend deep cleaning for offices, clinics & showrooms.
+- [Home Deep Cleaning](https://pristineelitecleaning.in/services/home-deep-cleaning): From ₹2,999 (Home Size, 3–9 Hours) — Complete top-to-bottom sanitization for a spotless, healthier home.
+- [Kitchen Deep Cleaning](https://pristineelitecleaning.in/services/kitchen-cleaning): From ₹1,499 (Kitchen Type, 2–5 Hours) — Heavy oil, soot, and grease removal with food-safe sanitization.
+- [Bathroom Deep Cleaning](https://pristineelitecleaning.in/services/bathroom-cleaning): From ₹699 (Bathroom Count, 1–4 Hours) — Hard-water stain removal, tile grout scrubbing & steam disinfection.
+- [Sofa & Upholstery Cleaning](https://pristineelitecleaning.in/services/sofa-cleaning): From ₹699 (Seat Count / Type, 1.5–3.5 Hours) — Seat-wise shampooing & hot-water extraction for spotless sofas.
+- [Carpet & Mattress Cleaning](https://pristineelitecleaning.in/services/carpet-mattress-cleaning): From ₹599 (Item / Size, 1.5–3 Hours) — Allergen-free steam extraction for rugs, carpets & sleeping mattresses.
+- [Window & Balcony Cleaning](https://pristineelitecleaning.in/services/window-balcony-cleaning): From ₹899 (Area Count, 1.5–4 Hours) — Streak-free glass, dust-free sliding tracks & pressure-washed balconies.
+- [Post-Renovation & Move-In Cleaning](https://pristineelitecleaning.in/services/post-renovation-cleaning): From ₹3,999 (Home Size, 5–10 Hours) — Paint-spot, cement-dust & plaster removal before you move in.
+- [Office & Commercial Cleaning](https://pristineelitecleaning.in/services/office-commercial-cleaning): From ₹2,999 (Office Size / Area, 3–8 Hours) — After-hours & weekend deep cleaning for offices, clinics & showrooms.
 
-## Quick Links
-- [Full Service Catalog](https://pristineelitecleaning.in/services.html)
-- [Complete Pricing & FAQ Guide for AI](https://pristineelitecleaning.in/llms-full.txt)
-- [Privacy Policy](https://pristineelitecleaning.in/privacy-policy.html)
-- [Terms of Service](https://pristineelitecleaning.in/terms-of-service.html)
+## Main Pages
+- [All Services Catalog](https://pristineelitecleaning.in/services)
+- [Seat-Wise & BHK-Wise Rate Card](https://pristineelitecleaning.in/pricing)
+- [Client Reviews](https://pristineelitecleaning.in/reviews)
+- [About Us](https://pristineelitecleaning.in/about)
+- [Recent Work Gallery](https://pristineelitecleaning.in/gallery)
+- [Complete FAQ Hub](https://pristineelitecleaning.in/faq)
+- [Contact Us](https://pristineelitecleaning.in/contact)
+- [Complete Pricing & FAQ Reference for AI](https://pristineelitecleaning.in/llms-full.txt)
+- [Privacy Policy](https://pristineelitecleaning.in/privacy-policy)
+- [Terms of Service](https://pristineelitecleaning.in/terms-of-service)

@@ -278,37 +278,45 @@ function serveStatic(req, res, urlPath) {
     return;
   }
 
-  fs.stat(safePath, (err, stats) => {
-    if (err || !stats.isFile()) {
+  const tryServeFile = (candidatePath, allowHtmlFallback) => {
+    fs.stat(candidatePath, (err, stats) => {
+      if (err || !stats.isFile()) {
+        if (allowHtmlFallback && !path.extname(candidatePath)) {
+          tryServeFile(`${candidatePath}.html`, false);
+          return;
+        }
+        setSecurityHeaders(res);
+        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('Not Found');
+        return;
+      }
+
+      const ext = path.extname(candidatePath).toLowerCase();
+      const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+      const acceptEncoding = String(req.headers['accept-encoding'] || '');
+      const shouldGzip = COMPRESSIBLE_EXTS.has(ext) && acceptEncoding.includes('gzip');
+
       setSecurityHeaders(res);
-      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-      res.end('Not Found');
-      return;
-    }
+      const headers = {
+        'Content-Type': contentType,
+        'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=86400',
+        Vary: 'Accept-Encoding',
+      };
 
-    const ext = path.extname(safePath).toLowerCase();
-    const contentType = MIME_TYPES[ext] || 'application/octet-stream';
-    const acceptEncoding = String(req.headers['accept-encoding'] || '');
-    const shouldGzip = COMPRESSIBLE_EXTS.has(ext) && acceptEncoding.includes('gzip');
+      if (shouldGzip) {
+        headers['Content-Encoding'] = 'gzip';
+        res.writeHead(200, headers);
+        fs.createReadStream(candidatePath).pipe(zlib.createGzip()).pipe(res);
+        return;
+      }
 
-    setSecurityHeaders(res);
-    const headers = {
-      'Content-Type': contentType,
-      'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=86400',
-      Vary: 'Accept-Encoding',
-    };
-
-    if (shouldGzip) {
-      headers['Content-Encoding'] = 'gzip';
+      headers['Content-Length'] = stats.size;
       res.writeHead(200, headers);
-      fs.createReadStream(safePath).pipe(zlib.createGzip()).pipe(res);
-      return;
-    }
+      fs.createReadStream(candidatePath).pipe(res);
+    });
+  };
 
-    headers['Content-Length'] = stats.size;
-    res.writeHead(200, headers);
-    fs.createReadStream(safePath).pipe(res);
-  });
+  tryServeFile(safePath, true);
 }
 
 const server = http.createServer((req, res) => {

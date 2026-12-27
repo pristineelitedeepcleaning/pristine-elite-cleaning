@@ -127,30 +127,8 @@
     }
   });
 
-  // Active Nav Spy (homepage only)
-  if (document.body.dataset.page === 'home') {
-    const navLinks = document.querySelectorAll('.nav-link[data-nav]');
-    const sections = ['home', 'services', 'pricing', 'reviews', 'about', 'gallery', 'faq', 'contact']
-      .map((id) => document.getElementById(id))
-      .filter(Boolean);
-
-    const setActiveNav = (id) => {
-      navLinks.forEach((link) => {
-        link.classList.toggle('active', link.dataset.nav === id);
-      });
-    };
-
-    const navObserver = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]) setActiveNav(visible[0].target.id);
-      },
-      { rootMargin: '-32% 0px -52% 0px', threshold: [0.05, 0.25, 0.5] }
-    );
-    sections.forEach((section) => navObserver.observe(section));
-  }
+  // Active Nav Highlight — keep server-rendered active link on multi-page site
+  // (No scroll-spy override needed because each top nav link now opens its own clean page URL!)
 
   // Mobile Drawer
   const mobileMenuBtn = document.getElementById('mobileMenuBtn');
@@ -620,7 +598,7 @@
     rateTableWrap.innerHTML = `
       <div class="rate-table-head">
         <h3>${escapeHTML(service.name)} &mdash; Rate Card</h3>
-        <a href="${basePath}services/${escapeHTML(service.slug)}.html">View Full Service Details &rarr;</a>
+        <a href="/services/${escapeHTML(service.slug)}">View Full Service Details &rarr;</a>
       </div>
       <div class="rate-table-scroll">
         <table class="rate-table">

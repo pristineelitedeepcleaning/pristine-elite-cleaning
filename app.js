@@ -78,6 +78,25 @@
     }, { passive: true });
   }
 
+  // Clean URL & smooth scroll to top for Home / Logo clicks (no ugly /#home jump!)
+  if (document.body.dataset.page === 'home' && window.location.hash === '#home') {
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  document.addEventListener('click', (e) => {
+    const homeLink = e.target.closest('a[href="#home"], a[data-home-top]');
+    if (!homeLink) return;
+    if (document.body.dataset.page === 'home') {
+      e.preventDefault();
+      toggleMobileMenu(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (window.location.hash) {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+    }
+  });
+
   // Active Nav Spy (homepage only)
   if (document.body.dataset.page === 'home') {
     const navLinks = document.querySelectorAll('.nav-link[data-nav]');

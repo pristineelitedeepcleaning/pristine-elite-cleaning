@@ -55,9 +55,19 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 90px;
   font-size: 16px;
   background-color: var(--cream-base);
   overflow-x: clip;
+}
+
+section[id],
+[id="rates"] {
+  scroll-margin-top: 90px;
+}
+
+#home {
+  scroll-margin-top: 0;
 }
 
 body {
@@ -3314,6 +3324,13 @@ a {
 }
 
 @media (max-width: 640px) {
+  html {
+    scroll-padding-top: 76px;
+  }
+  section[id],
+  [id="rates"] {
+    scroll-margin-top: 76px;
+  }
   body {
     padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
   }

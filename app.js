@@ -576,7 +576,7 @@
   const renderRateTable = (service) => {
     if (!rateTableWrap || !service) return;
 
-    // Special 3-Package Card Matrix for Home Deep Cleaning (Classic / Premium / Elite)
+    // Special 3-Package Card Matrix + Comparison Table for Home Deep Cleaning
     if (Array.isArray(service.packages) && service.packages.length > 0) {
       const cardsHTML = service.packages
         .map((pkg) => `
@@ -593,18 +593,40 @@
                 </div>
               `).join('')}
             </div>
-            <div class="home-pkg-sublabel inc">Included</div>
-            <ul class="home-pkg-highlights">
-              ${pkg.highlights.map((h) => `<li>${escapeHTML(h)}</li>`).join('')}
-            </ul>
-            ${Array.isArray(pkg.notIncluded) && pkg.notIncluded.length ? `
-            <div class="home-pkg-sublabel exc">Not Included</div>
-            <ul class="home-pkg-excluded">
-              ${pkg.notIncluded.map((n) => `<li>${escapeHTML(n)}</li>`).join('')}
-            </ul>` : ''}
           </div>
         `)
         .join('');
+
+      const compareHTML = Array.isArray(service.comparison) && service.comparison.length > 0
+        ? `
+        <div class="pkg-compare-inline">
+          <div class="pkg-compare-wrap">
+            <div class="pkg-compare-head">
+              <h3>Compare Packages</h3>
+              <span>Classic vs Premium vs Elite</span>
+            </div>
+            <table class="pkg-compare-table">
+              <thead>
+                <tr>
+                  <th>Services</th>
+                  <th>Classic</th>
+                  <th class="col-popular">Premium</th>
+                  <th>Elite</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${service.comparison.map((row) => `
+                  <tr>
+                    <td>${escapeHTML(row.label)}</td>
+                    <td>${row.classic ? '<span class="cmp-check" aria-label="Included">✓</span>' : '<span class="cmp-dash" aria-label="Not included">—</span>'}</td>
+                    <td class="col-popular">${row.premium ? '<span class="cmp-check" aria-label="Included">✓</span>' : '<span class="cmp-dash" aria-label="Not included">—</span>'}</td>
+                    <td>${row.elite ? '<span class="cmp-check" aria-label="Included">✓</span>' : '<span class="cmp-dash" aria-label="Not included">—</span>'}</td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>`
+        : '';
 
       rateTableWrap.innerHTML = `
         <div class="rate-table-head">
@@ -622,6 +644,7 @@
             <a href="${buildWhatsAppLink(`Hi ${BUSINESS.name}, please share a quote for 4 BHK / 5 BHK / Villa deep cleaning.`)}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">WhatsApp Quote</a>
           </div>
         </div>
+        ${compareHTML}
       `;
       return;
     }

@@ -8,3 +8,6 @@ package-lock.json
 wrangler.jsonc
 .assetsignore
 node_modules
+assets/images/logo-original.jpg
+assets/images/logo-transparent.png
+assets/images/service-renovation.jpg

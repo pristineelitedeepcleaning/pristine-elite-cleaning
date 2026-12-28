@@ -413,7 +413,7 @@
       phoneRaw: '+919724724011',
       whatsappNumber: '919724724011',
       email: 'pristineelitedeepcleaning@gmail.com',
-      web3formsKey: '', // Paste free Access Key from https://web3forms.com for instant email alerts
+      web3formsKey: 'eba64ebe-db3e-49cc-afe1-ff76d637251a', // Web3Forms live email alerts -> pristineelitedeepcleaning@gmail.com
       formEndpoint: '', // Alternative: custom endpoint / Formspree URL
       city: 'Ahmedabad, Gujarat',
       hours: 'Mon–Sun, 8 AM – 8 PM',

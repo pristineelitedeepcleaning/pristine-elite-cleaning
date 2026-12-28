@@ -39,6 +39,12 @@
             'Bathrooms & kitchen exterior wipe-down',
             'Window tracks & reachable glass clean',
           ],
+          notIncluded: [
+            'Heavy kitchen oil & tile degreasing',
+            'Bathroom hard-water steam descaling',
+            'Sofa & curtain HEPA dry vacuuming',
+            'Balcony pressure wash & exterior polish',
+          ],
         },
         {
           name: 'Premium Package',
@@ -56,6 +62,12 @@
             'Bathroom hard-water descaling & steam finish',
             'Dry HEPA vacuuming of sofa & curtains',
           ],
+          notIncluded: [
+            'Detailed grill & balcony pressure wash',
+            'Cabinet exterior polish & appliance detailing',
+            'Sofa/carpet wet shampooing (add-on)',
+            'Emptying packed wardrobes & drawers',
+          ],
         },
         {
           name: 'Elite Package',
@@ -71,6 +83,12 @@
             'Detailed skirting, grills & balcony wash',
             'Cabinet exterior polish & appliance exteriors',
             'Botanical sanitization & priority inspection',
+          ],
+          notIncluded: [
+            'Sofa/carpet wet shampooing (add-on)',
+            'Emptying inside packed wardrobes & drawers',
+            'Heavy paint, cement, or rubble removal',
+            'High-rise rope-access exterior glass',
           ],
         },
       ],

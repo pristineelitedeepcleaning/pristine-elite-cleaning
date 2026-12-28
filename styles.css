@@ -1335,8 +1335,8 @@ a {
 .home-pkg-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-  padding: 24px;
+  gap: 22px;
+  padding: 28px 24px 24px;
 }
 
 .home-pkg-card {
@@ -1344,7 +1344,7 @@ a {
   background-color: #ffffff;
   border: 1px solid rgba(89, 96, 59, 0.18);
   border-radius: var(--radius-md);
-  padding: 24px 20px 20px;
+  padding: 26px 20px 22px;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -1354,11 +1354,12 @@ a {
 .home-pkg-card.popular {
   border: 2px solid var(--olive-main);
   box-shadow: var(--shadow-md);
+  padding-top: 30px;
 }
 
 .home-pkg-badge {
   position: absolute;
-  top: -11px;
+  top: -12px;
   left: 50%;
   transform: translateX(-50%);
   background-color: var(--olive-main);
@@ -1367,9 +1368,10 @@ a {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  padding: 3px 12px;
+  padding: 4px 14px;
   border-radius: var(--radius-pill);
   white-space: nowrap;
+  box-shadow: 0 4px 10px rgba(45, 51, 29, 0.18);
 }
 
 .home-pkg-title {
@@ -1386,17 +1388,22 @@ a {
 
 .home-pkg-rates {
   display: grid;
-  gap: 8px;
-  padding: 12px 0;
+  gap: 10px;
+  padding: 14px 0;
   border-top: 1px solid var(--border-subtle);
   border-bottom: 1px solid var(--border-subtle);
 }
 
 .home-pkg-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto auto;
   align-items: center;
-  justify-content: space-between;
   gap: 10px;
+}
+
+.home-pkg-row .rate-book-btn {
+  padding: 7px 15px;
+  font-size: 0.8rem;
 }
 
 .home-pkg-size {
@@ -1407,16 +1414,35 @@ a {
 
 .home-pkg-price {
   font-family: var(--font-display);
-  font-size: 1.18rem;
+  font-size: 1.15rem;
   font-weight: 700;
   color: var(--olive-deep);
+  white-space: nowrap;
+}
+
+.home-pkg-sublabel {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  margin-bottom: -6px;
+}
+
+.home-pkg-sublabel.inc {
+  color: var(--olive-deep);
+}
+
+.home-pkg-sublabel.exc {
+  color: #8f301c;
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(180, 74, 52, 0.25);
 }
 
 .home-pkg-highlights {
   list-style: none;
   display: grid;
-  gap: 8px;
-  flex: 1;
+  gap: 7px;
 }
 
 .home-pkg-highlights li {
@@ -1433,6 +1459,30 @@ a {
   left: 0;
   top: 0;
   color: var(--olive-main);
+  font-weight: 800;
+}
+
+.home-pkg-excluded {
+  list-style: none;
+  display: grid;
+  gap: 7px;
+}
+
+.home-pkg-excluded li {
+  position: relative;
+  padding-left: 18px;
+  font-size: 0.81rem;
+  color: var(--text-muted);
+  line-height: 1.42;
+}
+
+.home-pkg-excluded li::before {
+  content: '×';
+  position: absolute;
+  left: 1px;
+  top: -1px;
+  color: #a63d28;
+  font-size: 1rem;
   font-weight: 800;
 }
 

@@ -593,9 +593,15 @@
                 </div>
               `).join('')}
             </div>
+            <div class="home-pkg-sublabel inc">Included</div>
             <ul class="home-pkg-highlights">
               ${pkg.highlights.map((h) => `<li>${escapeHTML(h)}</li>`).join('')}
             </ul>
+            ${Array.isArray(pkg.notIncluded) && pkg.notIncluded.length ? `
+            <div class="home-pkg-sublabel exc">Not Included</div>
+            <ul class="home-pkg-excluded">
+              ${pkg.notIncluded.map((n) => `<li>${escapeHTML(n)}</li>`).join('')}
+            </ul>` : ''}
           </div>
         `)
         .join('');

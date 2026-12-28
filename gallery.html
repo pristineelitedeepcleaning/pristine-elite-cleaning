@@ -41,7 +41,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;1,400;1,500&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=20261228c" />
+  <link rel="stylesheet" href="/styles.css?v=20261228d" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","name":"Pristine Elite Deep Cleaning — Work Gallery","url":"https://pristineelitecleaning.in/gallery"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pristineelitecleaning.in/"},{"@type":"ListItem","position":2,"name":"Gallery","item":"https://pristineelitecleaning.in/gallery"}]}]}</script>
 </head>
 <body data-page="gallery" data-base-path="/">
@@ -119,9 +119,12 @@
   <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
     <div class="mobile-drawer-panel">
       <a href="/" class="nav-link">Home</a>
-      <details class="drawer-services-group">
-        <summary>Services (7) <span aria-hidden="true">&#9662;</span></summary>
-        <div class="drawer-services-list">
+      <div class="drawer-services-group">
+        <button type="button" class="drawer-services-toggle" aria-expanded="false" aria-controls="drawerServicesList">
+          <span>Services (7)</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="drawer-services-list" id="drawerServicesList">
           <a href="/services/home-deep-cleaning" class="drawer-service-link">Home Deep Cleaning<span>₹4,499</span></a>
           <a href="/services/kitchen-cleaning" class="drawer-service-link">Kitchen Deep Cleaning<span>₹2,549</span></a>
           <a href="/services/bathroom-cleaning" class="drawer-service-link">Bathroom Deep Cleaning<span>₹749</span></a>
@@ -131,7 +134,7 @@
           <a href="/services/office-commercial-cleaning" class="drawer-service-link">Office &amp; Commercial Cleaning<span>₹5,500</span></a>
           <a href="/services" class="drawer-service-link" style="font-weight:700; color: var(--olive-deep);">View All Services &rarr;</a>
         </div>
-      </details>
+      </div>
       <a href="/pricing" class="nav-link">Rates & Packages</a>
       <a href="/reviews" class="nav-link">Reviews</a>
       <a href="/about" class="nav-link">About</a>
@@ -346,7 +349,7 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span id="toastText"></span>
   </div>
 
-  <script src="/services-data.js?v=20261228c"></script>
-  <script src="/app.js?v=20261228c"></script>
+  <script src="/services-data.js?v=20261228d"></script>
+  <script src="/app.js?v=20261228d"></script>
 </body>
 </html>

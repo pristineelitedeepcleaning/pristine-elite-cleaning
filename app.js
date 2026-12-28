@@ -162,6 +162,15 @@
 
   mobileMenuBtn?.addEventListener('click', () => toggleMobileMenu());
   mobileDrawer?.addEventListener('click', (e) => {
+    const svcToggle = e.target.closest('.drawer-services-toggle');
+    if (svcToggle) {
+      e.preventDefault();
+      e.stopPropagation();
+      const group = svcToggle.closest('.drawer-services-group');
+      const isOpen = group.classList.toggle('is-open');
+      svcToggle.setAttribute('aria-expanded', String(isOpen));
+      return;
+    }
     if (e.target === mobileDrawer || e.target.closest('a')) toggleMobileMenu(false);
   });
 

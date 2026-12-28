@@ -528,17 +528,18 @@ a {
   text-decoration: underline;
 }
 
-/* Mobile Drawer Services Accordion */
+/* Mobile Drawer Services Accordion (Bulletproof button + div toggle, zero <details> mobile bugs!) */
 .drawer-services-group {
-  flex: 0 0 auto;
-  flex-shrink: 0;
   border: 1px solid var(--border-subtle);
   border-radius: 12px;
   background-color: #ffffff;
+  margin-bottom: 8px;
 }
 
-.drawer-services-group summary {
-  list-style: none;
+.drawer-services-toggle {
+  width: 100%;
+  background: transparent;
+  border: none;
   padding: 12px 16px;
   font-size: 0.94rem;
   font-weight: 600;
@@ -547,24 +548,36 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  text-align: left;
+  border-radius: 12px;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.drawer-services-group[open] summary {
+.drawer-services-toggle svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 200ms ease;
+  flex-shrink: 0;
+}
+
+.drawer-services-group.is-open .drawer-services-toggle {
   border-bottom: 1px solid var(--border-subtle);
   color: var(--olive-deep);
   background-color: var(--cream-soft);
   border-radius: 12px 12px 0 0;
 }
 
-.drawer-services-group summary::-webkit-details-marker {
-  display: none;
+.drawer-services-group.is-open .drawer-services-toggle svg {
+  transform: rotate(180deg);
 }
 
 .drawer-services-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  display: none;
   padding: 6px 8px 10px;
+}
+
+.drawer-services-group.is-open .drawer-services-list {
+  display: block;
 }
 
 .drawer-service-link {
@@ -572,7 +585,7 @@ a {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 10px 10px;
+  padding: 11px 10px;
   border-radius: 8px;
   font-size: 0.87rem;
   font-weight: 500;
@@ -656,33 +669,36 @@ a {
 }
 
 .mobile-drawer-panel {
+  display: block;
   width: 100%;
-  flex: 0 0 auto;
-  max-height: calc(100dvh - var(--drawer-top, 108px));
+  max-height: calc(100vh - var(--drawer-top, 102px));
+  max-height: calc(100dvh - var(--drawer-top, 102px));
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   background-color: var(--cream-base);
   border-bottom: 2px solid var(--olive-main);
-  padding: 16px 20px 28px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  padding: 16px 20px calc(28px + env(safe-area-inset-bottom, 0px));
   box-shadow: var(--shadow-md);
 }
 
-.mobile-drawer-panel > * {
-  flex-shrink: 0;
-}
-
 .mobile-drawer-panel .nav-link {
+  display: block;
   border-radius: 12px;
   padding: 12px 16px;
+  margin-bottom: 6px;
 }
 
 .mobile-drawer-panel .btn-primary {
-  margin-top: 10px;
+  display: flex;
+  margin-top: 12px;
   width: 100%;
+}
+
+.drawer-call-btn {
+  display: flex;
+  width: 100%;
+  margin-top: 8px;
 }
 
 /* ==========================================================================

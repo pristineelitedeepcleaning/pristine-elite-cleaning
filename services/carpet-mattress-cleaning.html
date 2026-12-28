@@ -41,7 +41,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;1,400;1,500&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=20261228c" />
+  <link rel="stylesheet" href="/styles.css?v=20261228d" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Service","@id":"https://pristineelitecleaning.in/services/carpet-mattress-cleaning#service","name":"Carpet & Mattress Cleaning","description":"Remove hidden dust mites, sweat stains, pet dander, and odors from bedroom mattresses and delicate living room rugs with deep steam sanitization and fast-dry extraction.","serviceType":"Carpet & Mattress Cleaning","image":"https://pristineelitecleaning.in/assets/images/service-carpet.jpg","url":"https://pristineelitecleaning.in/services/carpet-mattress-cleaning","provider":{"@type":"LocalBusiness","name":"Pristine Elite Deep Cleaning","url":"https://pristineelitecleaning.in/","telephone":"+91-97247-24011","email":"pristineelitedeepcleaning@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Ahmedabad","addressRegion":"Gujarat","addressCountry":"IN"}},"areaServed":[{"@type":"Place","name":"SG Highway, Ahmedabad"},{"@type":"Place","name":"Bodakdev, Ahmedabad"},{"@type":"Place","name":"Prahlad Nagar, Ahmedabad"},{"@type":"Place","name":"Sindhu Bhavan, Ahmedabad"},{"@type":"Place","name":"Satellite, Ahmedabad"},{"@type":"Place","name":"Bopal, Ahmedabad"},{"@type":"Place","name":"Navrangpura, Ahmedabad"},{"@type":"Place","name":"Science City, Ahmedabad"},{"@type":"Place","name":"Thaltej, Ahmedabad"},{"@type":"Place","name":"Vastrapur, Ahmedabad"}],"offers":{"@type":"AggregateOffer","priceCurrency":"INR","lowPrice":599,"highPrice":2499,"offerCount":6,"url":"https://pristineelitecleaning.in/services/carpet-mattress-cleaning"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pristineelitecleaning.in/"},{"@type":"ListItem","position":2,"name":"Services","item":"https://pristineelitecleaning.in/services"},{"@type":"ListItem","position":3,"name":"Carpet & Mattress Cleaning","item":"https://pristineelitecleaning.in/services/carpet-mattress-cleaning"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Are expensive wool or silk rugs safe?","acceptedAnswer":{"@type":"Answer","text":"Yes — we test fiber type first and switch to low-moisture dry foam for delicate wool or hand-knotted rugs."}},{"@type":"Question","name":"When can we sleep on the mattress again?","acceptedAnswer":{"@type":"Answer","text":"Allow 3–4 hours of drying with fan or window airflow before putting fresh bedsheets back on."}},{"@type":"Question","name":"Does steam cleaning actually remove dust mites and allergens?","acceptedAnswer":{"@type":"Answer","text":"Yes, high-temperature steam sanitization plus HEPA suction removes trapped dust mites, dead skin cells, and pet dander."}},{"@type":"Question","name":"Do you clean both sides of Queen & King mattresses?","acceptedAnswer":{"@type":"Answer","text":"Yes — Queen and King packages include both-side care; Single mattress package covers one side by default."}},{"@type":"Question","name":"Can you clean wall-to-wall office carpets?","acceptedAnswer":{"@type":"Answer","text":"Yes, book our Large / Office Carpet option (100–250 sq.ft) or contact us for a custom commercial sq.ft quote."}},{"@type":"Question","name":"Will the carpet smell damp afterwards?","acceptedAnswer":{"@type":"Answer","text":"No — strong vacuum extraction pulls excess water immediately and our botanical finish leaves a clean, fresh scent."}}]}]}</script>
 </head>
 <body data-page="service-detail" data-service-slug="carpet-mattress-cleaning" data-base-path="/">
@@ -119,9 +119,12 @@
   <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
     <div class="mobile-drawer-panel">
       <a href="/" class="nav-link">Home</a>
-      <details class="drawer-services-group" open>
-        <summary>Services (7) <span aria-hidden="true">&#9662;</span></summary>
-        <div class="drawer-services-list">
+      <div class="drawer-services-group is-open">
+        <button type="button" class="drawer-services-toggle" aria-expanded="true" aria-controls="drawerServicesList">
+          <span>Services (7)</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="drawer-services-list" id="drawerServicesList">
           <a href="/services/home-deep-cleaning" class="drawer-service-link">Home Deep Cleaning<span>₹4,499</span></a>
           <a href="/services/kitchen-cleaning" class="drawer-service-link">Kitchen Deep Cleaning<span>₹2,549</span></a>
           <a href="/services/bathroom-cleaning" class="drawer-service-link">Bathroom Deep Cleaning<span>₹749</span></a>
@@ -131,7 +134,7 @@
           <a href="/services/office-commercial-cleaning" class="drawer-service-link">Office &amp; Commercial Cleaning<span>₹5,500</span></a>
           <a href="/services" class="drawer-service-link" style="font-weight:700; color: var(--olive-deep);">View All Services &rarr;</a>
         </div>
-      </details>
+      </div>
       <a href="/pricing" class="nav-link">Rates & Packages</a>
       <a href="/reviews" class="nav-link">Reviews</a>
       <a href="/about" class="nav-link">About</a>
@@ -487,7 +490,7 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span id="toastText"></span>
   </div>
 
-  <script src="/services-data.js?v=20261228c"></script>
-  <script src="/app.js?v=20261228c"></script>
+  <script src="/services-data.js?v=20261228d"></script>
+  <script src="/app.js?v=20261228d"></script>
 </body>
 </html>

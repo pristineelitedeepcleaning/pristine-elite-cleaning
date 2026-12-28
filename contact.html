@@ -41,7 +41,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;1,400;1,500&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=20261228g" />
+  <link rel="stylesheet" href="/styles.css?v=20261228h" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ContactPage","name":"Contact Pristine Elite Deep Cleaning","url":"https://pristineelitecleaning.in/contact"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pristineelitecleaning.in/"},{"@type":"ListItem","position":2,"name":"Contact","item":"https://pristineelitecleaning.in/contact"}]}]}</script>
 </head>
 <body data-page="contact" data-base-path="/">
@@ -216,23 +216,24 @@
         </div>
 
         <form class="contact-form-card reveal" id="contactForm" novalidate>
+          <input type="checkbox" name="botcheck" class="honeypot-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <h2 class="contact-card-title">Request a Free Callback</h2>
-          <p>Share a few details and our coordinator will reply within 15 minutes.</p>
+          <p>Fields marked with <span class="req-star">*</span> are mandatory so our team can confirm and reach you accurately.</p>
 
           <div class="form-error" id="contactError" role="alert" hidden></div>
 
           <div class="form-grid">
             <div class="form-group">
-              <label for="cName">Full Name</label>
+              <label for="cName">Full Name <span class="req-star">*</span></label>
               <input id="cName" name="name" type="text" placeholder="e.g. Rohan Patel" required autocomplete="name" />
             </div>
             <div class="form-group">
-              <label for="cPhone">Phone Number</label>
-              <input id="cPhone" name="phone" type="tel" inputmode="numeric" placeholder="97247 24011" required autocomplete="tel" />
+              <label for="cPhone">Phone Number (10-digit) <span class="req-star">*</span></label>
+              <input id="cPhone" name="phone" type="tel" inputmode="numeric" maxlength="14" placeholder="e.g. 98765 XXXXX" required autocomplete="tel" />
             </div>
             <div class="form-group">
-              <label for="cService">Service Needed</label>
-              <select id="cService" name="service">
+              <label for="cService">Service Needed <span class="req-star">*</span></label>
+              <select id="cService" name="service" required>
                 <option value="Home Deep Cleaning">Home Deep Cleaning</option>
                 <option value="Kitchen Deep Cleaning">Kitchen Deep Cleaning</option>
                 <option value="Bathroom Deep Cleaning">Bathroom Deep Cleaning</option>
@@ -243,11 +244,15 @@
               </select>
             </div>
             <div class="form-group">
-              <label for="cArea">Locality in Ahmedabad</label>
-              <input id="cArea" name="area" type="text" placeholder="e.g. Bodakdev / Bopal" />
+              <label for="cArea">Locality / Area (Ahmedabad) <span class="req-star">*</span></label>
+              <input id="cArea" name="area" type="text" placeholder="e.g. Bodakdev / Bopal" required />
             </div>
             <div class="form-group full">
-              <label for="cMessage">Additional Notes</label>
+              <label for="cAddress">Complete Address &amp; Landmark <span class="req-star">*</span></label>
+              <textarea id="cAddress" name="address" class="address-textarea" placeholder="House/Flat No., Society/Building Name, Street, Near Landmark" required autocomplete="street-address"></textarea>
+            </div>
+            <div class="form-group full">
+              <label for="cMessage">Additional Notes <span class="opt-tag">(Optional)</span></label>
               <textarea id="cMessage" name="message" placeholder="Tell us about your BHK size, sofa seats, or preferred date..."></textarea>
             </div>
           </div>
@@ -378,7 +383,7 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span id="toastText"></span>
   </div>
 
-  <script src="/services-data.js?v=20261228g"></script>
-  <script src="/app.js?v=20261228g"></script>
+  <script src="/services-data.js?v=20261228h"></script>
+  <script src="/app.js?v=20261228h"></script>
 </body>
 </html>

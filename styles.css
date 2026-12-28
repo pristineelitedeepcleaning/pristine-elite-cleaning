@@ -2965,6 +2965,40 @@ a {
   color: var(--text-heading);
 }
 
+.req-star {
+  color: #b43222;
+  font-weight: 800;
+  margin-left: 2px;
+}
+
+.opt-tag {
+  color: var(--text-muted);
+  font-weight: 500;
+  font-size: 0.75rem;
+}
+
+.form-required-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+
+.honeypot-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.form-group input.is-invalid,
+.form-group select.is-invalid,
+.form-group textarea.is-invalid {
+  border-color: #c2412d;
+  background-color: #fff8f6;
+}
+
 .form-group input,
 .form-group select,
 .form-group textarea {

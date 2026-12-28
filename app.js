@@ -30,7 +30,33 @@
     return digits;
   };
 
-  const isValidIndianPhone = (value = '') => /^[6-9]\d{9}$/.test(normalizeIndianPhone(value));
+  const FAKE_PHONES = new Set([
+    '6666666666', '7777777777', '8888888888', '9999999999',
+    '9876543210', '6789012345', '9123456789',
+  ]);
+
+  const isValidIndianPhone = (value = '') => {
+    const d = normalizeIndianPhone(value);
+    if (!/^[6-9]\d{9}$/.test(d)) return false;
+    if (/^(\d)\1{9}$/.test(d)) return false;
+    if (FAKE_PHONES.has(d)) return false;
+    return true;
+  };
+
+  const hasLetters = (value = '', minLetters = 2) => {
+    const letters = String(value).replace(/[^a-zA-Z\u0900-\u097F\u0A80-\u0AFF]/g, '');
+    return letters.length >= minLetters;
+  };
+
+  const markInvalid = (el) => {
+    if (!el) return;
+    el.classList.add('is-invalid');
+    el.focus();
+  };
+
+  const clearInvalid = (form) => {
+    form?.querySelectorAll('.is-invalid').forEach((el) => el.classList.remove('is-invalid'));
+  };
 
   const formatINR = (amount) => `₹${Number(amount).toLocaleString('en-IN')}`;
 
@@ -280,46 +306,48 @@
 
     return `
       <form id="bookingForm" novalidate>
+        <input type="checkbox" name="botcheck" class="honeypot-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <p class="form-required-hint">Fields marked with <span class="req-star">*</span> are mandatory so our team can confirm and reach your address accurately.</p>
         <div class="form-error" id="bookingError" role="alert" hidden></div>
         <div class="form-grid">
           <div class="form-group full">
-            <label for="bService">Select Service</label>
+            <label for="bService">Select Service <span class="req-star">*</span></label>
             <select id="bService" name="service" required>${serviceOptions}</select>
           </div>
           <div class="form-group">
-            <label for="bVariant" id="bVariantLabel">Select Option</label>
+            <label for="bVariant" id="bVariantLabel">Select Option <span class="req-star">*</span></label>
             <select id="bVariant" name="property" required></select>
           </div>
           <div class="form-group">
-            <label for="bDate">Preferred Date</label>
+            <label for="bDate">Preferred Date <span class="req-star">*</span></label>
             <input id="bDate" name="date" type="date" required />
           </div>
           <div class="form-group">
-            <label for="bSlot">Preferred Time Slot</label>
-            <select id="bSlot" name="slot">
+            <label for="bSlot">Preferred Time Slot <span class="req-star">*</span></label>
+            <select id="bSlot" name="slot" required>
               <option value="Morning (9:00 AM - 12:00 PM)">Morning (9:00 AM - 12:00 PM)</option>
               <option value="Afternoon (12:30 PM - 3:30 PM)">Afternoon (12:30 PM - 3:30 PM)</option>
               <option value="Evening (4:00 PM - 7:00 PM)">Evening (4:00 PM - 7:00 PM)</option>
             </select>
           </div>
           <div class="form-group">
-            <label for="bPhone">Mobile Number</label>
-            <input id="bPhone" name="phone" type="tel" inputmode="numeric" placeholder="97247 24011" required autocomplete="tel" />
+            <label for="bPhone">Mobile Number (10-digit) <span class="req-star">*</span></label>
+            <input id="bPhone" name="phone" type="tel" inputmode="numeric" maxlength="14" placeholder="e.g. 98765 XXXXX" required autocomplete="tel" />
           </div>
           <div class="form-group full">
-            <label>Optional Add-ons</label>
+            <label>Optional Add-ons <span class="opt-tag">(Optional)</span></label>
             <div class="addon-chips" id="bookingAddons">${addonHTML}</div>
           </div>
           <div class="form-group">
-            <label for="bName">Full Name</label>
+            <label for="bName">Full Name <span class="req-star">*</span></label>
             <input id="bName" name="name" type="text" placeholder="e.g. Rohan Patel" required autocomplete="name" />
           </div>
           <div class="form-group">
-            <label for="bArea">Locality / Area</label>
+            <label for="bArea">Locality / Area (Ahmedabad) <span class="req-star">*</span></label>
             <input id="bArea" name="area" type="text" placeholder="e.g. Bodakdev / Bopal" required />
           </div>
           <div class="form-group full">
-            <label for="bAddress">Complete Address &amp; Landmark</label>
+            <label for="bAddress">Complete Address &amp; Landmark <span class="req-star">*</span></label>
             <textarea id="bAddress" name="address" class="address-textarea" placeholder="House/Flat No., Society/Building Name, Street, Near Landmark" required autocomplete="street-address"></textarea>
           </div>
         </div>
@@ -433,6 +461,9 @@
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       setFormError(errorEl, '');
+      clearInvalid(form);
+
+      if (form.botcheck?.checked) return;
 
       const name = form.name.value.trim();
       const area = form.area.value.trim();
@@ -444,29 +475,44 @@
       const slot = form.slot.value;
       const est = getCurrentEstimate();
 
-      if (name.length < 2) {
-        setFormError(errorEl, 'Please enter your full name.');
-        form.name.focus();
+      if (!service) {
+        setFormError(errorEl, 'Please select a cleaning service.');
+        markInvalid(serviceEl);
+        return;
+      }
+      if (!property) {
+        setFormError(errorEl, 'Please select your BHK / seat / size option.');
+        markInvalid(variantEl);
+        return;
+      }
+      if (!date || (form.date.min && date < form.date.min)) {
+        setFormError(errorEl, 'Please select a valid upcoming preferred date.');
+        markInvalid(form.date);
+        return;
+      }
+      if (!slot) {
+        setFormError(errorEl, 'Please choose a preferred time slot.');
+        markInvalid(form.slot);
         return;
       }
       if (!isValidIndianPhone(phone)) {
-        setFormError(errorEl, 'Please enter a valid 10-digit Indian mobile number.');
-        form.phone.focus();
+        setFormError(errorEl, 'Please enter a valid, active 10-digit Indian mobile number.');
+        markInvalid(form.phone);
         return;
       }
-      if (area.length < 2) {
-        setFormError(errorEl, 'Please enter your locality / area in Ahmedabad.');
-        form.area.focus();
+      if (name.length < 3 || !hasLetters(name, 2)) {
+        setFormError(errorEl, 'Please enter your real full name (at least 3 characters).');
+        markInvalid(form.name);
         return;
       }
-      if (address.length < 5) {
-        setFormError(errorEl, 'Please enter your complete address (flat/house no., society, landmark).');
-        form.address.focus();
+      if (area.length < 3 || !hasLetters(area, 3)) {
+        setFormError(errorEl, 'Please enter your locality / area in Ahmedabad (e.g. Bodakdev, Bopal).');
+        markInvalid(form.area);
         return;
       }
-      if (!date) {
-        setFormError(errorEl, 'Please choose your preferred date.');
-        form.date.focus();
+      if (address.length < 12 || !hasLetters(address, 5)) {
+        setFormError(errorEl, 'Please enter your complete address (Flat/House No., Society/Building, Street & Landmark).');
+        markInvalid(form.address);
         return;
       }
 
@@ -833,21 +879,40 @@
     contactForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       setFormError(contactError, '');
+      clearInvalid(contactForm);
+
+      if (contactForm.botcheck?.checked) return;
 
       const name = contactForm.name.value.trim();
       const phone = contactForm.phone.value.trim();
       const service = contactForm.service.value;
       const area = contactForm.area.value.trim();
+      const address = contactForm.address ? contactForm.address.value.trim() : '';
       const message = contactForm.message.value.trim();
 
-      if (name.length < 2) {
-        setFormError(contactError, 'Please enter your full name.');
-        contactForm.name.focus();
+      if (name.length < 3 || !hasLetters(name, 2)) {
+        setFormError(contactError, 'Please enter your real full name.');
+        markInvalid(contactForm.name);
         return;
       }
       if (!isValidIndianPhone(phone)) {
-        setFormError(contactError, 'Please enter a valid 10-digit Indian mobile number.');
-        contactForm.phone.focus();
+        setFormError(contactError, 'Please enter a valid, active 10-digit Indian mobile number.');
+        markInvalid(contactForm.phone);
+        return;
+      }
+      if (!service) {
+        setFormError(contactError, 'Please select a service.');
+        markInvalid(contactForm.service);
+        return;
+      }
+      if (area.length < 3 || !hasLetters(area, 3)) {
+        setFormError(contactError, 'Please enter your locality / area in Ahmedabad (e.g. Bodakdev, Bopal).');
+        markInvalid(contactForm.area);
+        return;
+      }
+      if (contactForm.address && (address.length < 10 || !hasLetters(address, 5))) {
+        setFormError(contactError, 'Please enter your complete address & landmark so our team can reach you.');
+        markInvalid(contactForm.address);
         return;
       }
 
@@ -868,10 +933,11 @@
               'Customer Name': name,
               Phone: `+91 ${normalizeIndianPhone(phone)}`,
               Service: service,
-              Area: area || 'Ahmedabad',
+              Area: area,
+              'Complete Address': address || '-',
               Notes: message || '-',
             }
-          : { name, phone, service, area, message };
+          : { name, phone, service, area, address, message };
 
         const res = await fetch(endpoint, {
           method: 'POST',
@@ -885,7 +951,8 @@
             `Name: ${name}`,
             `Phone: +91 ${normalizeIndianPhone(phone)}`,
             `Service: ${service}`,
-            area ? `Area: ${area}` : '',
+            `Area: ${area}`,
+            address ? `Address: ${address}` : '',
             message ? `Notes: ${message}` : '',
           ].filter(Boolean).join('\n');
           window.open(buildWhatsAppLink(waText), '_blank', 'noopener');
@@ -907,7 +974,8 @@
           `Name: ${name}`,
           `Phone: +91 ${normalizeIndianPhone(phone)}`,
           `Service: ${service}`,
-          area ? `Area: ${area}` : '',
+          `Area: ${area}`,
+          address ? `Address: ${address}` : '',
           message ? `Notes: ${message}` : '',
         ].filter(Boolean).join('\n');
         setFormError(contactError, '');

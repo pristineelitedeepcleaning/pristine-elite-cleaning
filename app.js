@@ -478,18 +478,39 @@
       let savedToServer = false;
 
       try {
-        const endpoint = BUSINESS.formEndpoint || '/api/bookings';
+        const useWeb3Forms = Boolean(BUSINESS.web3formsKey);
+        const endpoint = useWeb3Forms
+          ? 'https://api.web3forms.com/submit'
+          : (BUSINESS.formEndpoint || '/api/bookings');
+        const requestBody = useWeb3Forms
+          ? {
+              access_key: BUSINESS.web3formsKey,
+              subject: `New Booking (${refId}) — ${service} | ${name}`,
+              from_name: BUSINESS.name,
+              'Reference ID': refId,
+              Service: service,
+              Option: property,
+              'Add-ons': est.addons.length ? est.addons.join(', ') : 'None',
+              'Estimated Total': est.text,
+              'Preferred Date': date,
+              'Time Slot': slot,
+              'Customer Name': name,
+              Phone: `+91 ${normalizeIndianPhone(phone)}`,
+              Area: area,
+              'Complete Address': address,
+            }
+          : { name, area, address, phone, service, property, date, slot, addons: est.addons, estimate: est.text };
+
         const res = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ name, area, address, phone, service, property, date, slot, addons: est.addons, estimate: est.text }),
+          body: JSON.stringify(requestBody),
         });
         const payload = await res.json().catch(() => ({}));
         if (res.status === 404 || res.status === 405) {
-          // Static hosting (e.g. Cloudflare Pages without Functions): smooth WhatsApp handoff
           savedToServer = false;
-        } else if (!res.ok) {
-          setFormError(errorEl, payload.error || 'Could not save booking. Please try again or WhatsApp us.');
+        } else if (!res.ok || (useWeb3Forms && payload.success === false)) {
+          setFormError(errorEl, payload.message || payload.error || 'Could not save booking. Please try again or WhatsApp us.');
           submitBtn.disabled = false;
           submitBtn.innerHTML = originalLabel;
           return;
@@ -835,11 +856,27 @@
       contactSubmitBtn.textContent = 'Sending...';
 
       try {
-        const endpoint = BUSINESS.formEndpoint || '/api/contact';
+        const useWeb3Forms = Boolean(BUSINESS.web3formsKey);
+        const endpoint = useWeb3Forms
+          ? 'https://api.web3forms.com/submit'
+          : (BUSINESS.formEndpoint || '/api/contact');
+        const requestBody = useWeb3Forms
+          ? {
+              access_key: BUSINESS.web3formsKey,
+              subject: `New Callback Inquiry — ${service} | ${name}`,
+              from_name: BUSINESS.name,
+              'Customer Name': name,
+              Phone: `+91 ${normalizeIndianPhone(phone)}`,
+              Service: service,
+              Area: area || 'Ahmedabad',
+              Notes: message || '-',
+            }
+          : { name, phone, service, area, message };
+
         const res = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ name, phone, service, area, message }),
+          body: JSON.stringify(requestBody),
         });
         const payload = await res.json().catch(() => ({}));
         if (res.status === 404 || res.status === 405) {
@@ -856,12 +893,14 @@
           showToast(`Thanks ${name}! Opening WhatsApp to send your inquiry directly.`);
           return;
         }
-        if (!res.ok) {
-          setFormError(contactError, payload.error || 'Could not send inquiry. Please call or WhatsApp us.');
+        if (!res.ok || (useWeb3Forms && payload.success === false)) {
+          setFormError(contactError, payload.message || payload.error || 'Could not send inquiry. Please call or WhatsApp us.');
           return;
         }
         contactForm.reset();
-        showToast(`Thanks ${name}! Request ${payload.refId || ''} received — we will call you shortly.`);
+        showToast(useWeb3Forms
+          ? `Thanks ${name}! Your inquiry has been sent — we will call you shortly.`
+          : `Thanks ${name}! Request ${payload.refId || ''} received — we will call you shortly.`);
       } catch {
         const waText = [
           `Hi ${BUSINESS.name}, I would like a callback:`,

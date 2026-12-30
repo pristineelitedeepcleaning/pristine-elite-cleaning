@@ -12,7 +12,7 @@
       slug: 'home-deep-cleaning',
       key: 'home',
       name: 'Home Deep Cleaning',
-      shortName: 'Home (BHK)',
+      shortName: 'Home',
       category: 'residential',
       categoryLabel: 'Residential',
       image: 'assets/images/service-home.jpg',

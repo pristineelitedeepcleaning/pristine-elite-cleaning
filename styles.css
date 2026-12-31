@@ -1866,6 +1866,136 @@ a {
   align-items: start;
 }
 
+/* Home Deep Cleaning Package Scope Tabs (Classic / Premium / Elite) */
+.pkg-scope-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.pkg-scope-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-divider);
+  background-color: var(--surface-card);
+  color: var(--text-heading);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.pkg-scope-tab:hover {
+  border-color: var(--olive-main);
+  background-color: rgba(89, 96, 59, 0.08);
+}
+
+.pkg-scope-tab.is-active {
+  background-color: var(--olive-main);
+  border-color: var(--olive-main);
+  color: var(--cream-base);
+  box-shadow: var(--shadow-sm);
+}
+
+.pkg-scope-badge {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background-color: rgba(224, 199, 131, 0.28);
+  color: var(--olive-deep);
+}
+
+.pkg-scope-tab.is-active .pkg-scope-badge {
+  background-color: var(--gold-soft);
+  color: var(--olive-deep);
+}
+
+.pkg-scope-panel {
+  display: grid;
+  gap: 18px;
+}
+
+.pkg-scope-panel[hidden] {
+  display: none;
+}
+
+.pkg-scope-panel-meta {
+  background-color: var(--surface-card);
+  border: 1px solid rgba(89, 96, 59, 0.16);
+  border-radius: var(--radius-md);
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pkg-scope-panel-meta h3 {
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  color: var(--text-heading);
+  margin-bottom: 2px;
+}
+
+.pkg-scope-panel-meta p {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.pkg-scope-price-pill {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--olive-deep);
+  background-color: var(--sand-bg);
+  border: 1px solid rgba(158, 138, 82, 0.34);
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+/* Split Included/Not Included Stack (Mattress + Carpet separate blocks) */
+.split-inc-exc-stack {
+  display: grid;
+  gap: 34px;
+}
+
+.split-inc-exc-block {
+  display: grid;
+  gap: 16px;
+}
+
+.split-inc-exc-head {
+  padding-left: 14px;
+  border-left: 4px solid var(--olive-main);
+}
+
+.split-inc-exc-head h3 {
+  font-family: var(--font-display);
+  font-size: 1.48rem;
+  color: var(--text-heading);
+  margin-bottom: 4px;
+}
+
+.split-inc-exc-head p {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
 .service-checklist-card {
   background-color: var(--surface-card);
   border: 1px solid rgba(89, 96, 59, 0.16);
@@ -4212,6 +4342,36 @@ a {
   .service-checklist-card,
   .service-excluded-card {
     padding: 22px 18px;
+  }
+  .pkg-scope-tabs {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x;
+    scrollbar-width: none;
+    padding: 2px 2px 8px;
+    margin-bottom: 16px;
+    gap: 8px;
+  }
+  .pkg-scope-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .pkg-scope-tab {
+    flex: 0 0 auto;
+    padding: 9px 16px;
+    font-size: 0.83rem;
+    white-space: nowrap;
+  }
+  .pkg-scope-panel-meta {
+    padding: 16px 18px;
+  }
+  .pkg-scope-panel-meta h3 {
+    font-size: 1.18rem;
+  }
+  .split-inc-exc-head h3 {
+    font-size: 1.28rem;
   }
   .service-hero {
     padding: 36px 0 42px;

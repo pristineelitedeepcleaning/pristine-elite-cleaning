@@ -822,6 +822,27 @@
     });
   }
 
+  // Home Deep Cleaning Package Scope Tabs (Classic / Premium / Elite Included & Not Included)
+  const pkgScopeTabs = document.querySelector('[data-pkg-scope-tabs]');
+  if (pkgScopeTabs) {
+    const scopeTabs = Array.from(pkgScopeTabs.querySelectorAll('[data-pkg-tab]'));
+    const scopePanels = Array.from(document.querySelectorAll('[data-pkg-panel]'));
+    pkgScopeTabs.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-pkg-tab]');
+      if (!btn) return;
+      const tier = btn.dataset.pkgTab;
+      scopeTabs.forEach((t) => {
+        const active = t === btn;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+      scopePanels.forEach((panel) => {
+        panel.hidden = panel.dataset.pkgPanel !== tier;
+      });
+      btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    });
+  }
+
   // Catalog Page Filter (services.html)
   const catalogFilters = document.getElementById('catalogFilters');
   if (catalogFilters) {

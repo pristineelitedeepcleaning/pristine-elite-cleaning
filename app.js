@@ -63,6 +63,25 @@
   const buildWhatsAppLink = (message) =>
     `https://wa.me/${BUSINESS.whatsappNumber}?text=${encodeURIComponent(message)}`;
 
+  // Push clean conversion events to Google Tag Manager dataLayer
+  const pushTrackEvent = (eventName, params = {}) => {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ event: eventName, ...params });
+  };
+
+  // Automatically track all Call & WhatsApp button clicks
+  document.addEventListener('click', (e) => {
+    const waLink = e.target.closest('a[href*="wa.me"]');
+    if (waLink) {
+      pushTrackEvent('whatsapp_click', { link_url: waLink.href, page_path: window.location.pathname });
+      return;
+    }
+    const telLink = e.target.closest('a[href^="tel:"]');
+    if (telLink) {
+      pushTrackEvent('phone_call_click', { phone: BUSINESS.phoneDisplay, page_path: window.location.pathname });
+    }
+  });
+
   const LEGAL_CONTENT = {
     privacy: {
       title: 'Privacy Policy',
@@ -582,6 +601,15 @@
         `Phone: +91 ${normalizeIndianPhone(phone)}`,
       ].filter(Boolean).join('\n');
 
+      pushTrackEvent('booking_submit', {
+        ref_id: refId,
+        service,
+        option: property,
+        estimate: est.text,
+        area,
+        page_path: window.location.pathname,
+      });
+
       const statusLine = savedToServer
         ? `Thank you, <strong>${escapeHTML(name)}</strong>! Your booking request is saved. Tap WhatsApp below for instant confirmation.`
         : `Thank you, <strong>${escapeHTML(name)}</strong>! Tap WhatsApp below to send this booking directly to our team.`;
@@ -965,6 +993,11 @@
           return;
         }
         contactForm.reset();
+        pushTrackEvent('contact_submit', {
+          service,
+          area,
+          page_path: window.location.pathname,
+        });
         showToast(useWeb3Forms
           ? `Thanks ${name}! Your inquiry has been sent — we will call you shortly.`
           : `Thanks ${name}! Request ${payload.refId || ''} received — we will call you shortly.`);

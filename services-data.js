@@ -604,6 +604,15 @@
         { id: 'kitchen-fridge', label: 'Fridge Cleaning', type: 'toggle', price: 749, note: 'Interior & exterior deep clean' },
         { id: 'kitchen-chimney', label: 'Chimney Degreasing (Exterior)', type: 'toggle', price: 499, note: 'Oil & grease exterior finish' },
       ],
+      'sofa-cleaning': [
+        { id: 'sofa-chair', label: 'Chair Cleaning', type: 'counter', unitPrice: 149, unit: 'chair', unitPlural: 'chairs', min: 0, max: 50, note: 'Per chair deep fabric clean' },
+        { id: 'sofa-carpet-sm', label: 'Carpet — Small (up to 40 sq.ft)', type: 'counter', unitPrice: 699, unit: 'carpet', unitPlural: 'carpets', min: 0, max: 15, note: 'Dry vacuum + deep clean' },
+        { id: 'sofa-carpet-md', label: 'Carpet — Medium (40–100 sq.ft)', type: 'counter', unitPrice: 1299, unit: 'carpet', unitPlural: 'carpets', min: 0, max: 15, note: 'Extraction finish' },
+        { id: 'sofa-carpet-lg', label: 'Carpet — Large (100–250 sq.ft)', type: 'counter', unitPrice: 2499, unit: 'carpet', unitPlural: 'carpets', min: 0, max: 10, note: 'Machine brush + extract' },
+        { id: 'sofa-mattress-sg', label: 'Mattress — Single (1 side)', type: 'counter', unitPrice: 599, unit: 'mattress', unitPlural: 'mattresses', min: 0, max: 15, note: 'Deep vacuum + extraction' },
+        { id: 'sofa-mattress-qn', label: 'Mattress — Queen (Both sides)', type: 'counter', unitPrice: 999, unit: 'mattress', unitPlural: 'mattresses', min: 0, max: 15, note: 'Deep extraction + odor free' },
+        { id: 'sofa-mattress-kg', label: 'Mattress — King (Both sides)', type: 'counter', unitPrice: 1299, unit: 'mattress', unitPlural: 'mattresses', min: 0, max: 15, note: 'Full extraction dust care' },
+      ],
     },
 
     testimonials: [

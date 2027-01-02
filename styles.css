@@ -3211,6 +3211,176 @@ a {
   color: var(--olive-deep);
 }
 
+/* Service-Specific + / − Counter Add-on Rows */
+.addon-qty-list {
+  display: grid;
+  gap: 8px;
+}
+
+.addon-qty-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(89, 96, 59, 0.22);
+  background-color: #ffffff;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.addon-qty-row.has-qty,
+.addon-toggle-row:has(.addon-toggle-cb:checked) {
+  border-color: var(--olive-main);
+  background-color: rgba(89, 96, 59, 0.07);
+}
+
+.addon-qty-row.is-included {
+  background-color: rgba(89, 96, 59, 0.06);
+  border-style: dashed;
+  border-color: rgba(89, 96, 59, 0.35);
+}
+
+.addon-qty-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.addon-qty-title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-heading);
+  line-height: 1.25;
+}
+
+.addon-qty-meta {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.addon-included-tag {
+  color: var(--olive-deep);
+  font-weight: 600;
+}
+
+.addon-included-pill {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background-color: rgba(89, 96, 59, 0.14);
+  color: var(--olive-deep);
+  white-space: nowrap;
+}
+
+.addon-qty-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.addon-row-subtotal {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--olive-deep);
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+}
+
+.qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1.5px solid var(--olive-main);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  background-color: #ffffff;
+}
+
+.qty-btn {
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: transparent;
+  color: var(--olive-deep);
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--transition), color var(--transition);
+}
+
+.qty-btn:hover:not(:disabled) {
+  background-color: var(--olive-main);
+  color: var(--cream-base);
+}
+
+.qty-btn:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+.qty-val {
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: transparent;
+  text-align: center;
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-heading);
+  font-variant-numeric: tabular-nums lining-nums;
+  padding: 0;
+  pointer-events: none;
+}
+
+.addon-toggle-row {
+  cursor: pointer;
+}
+
+.addon-toggle-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.addon-toggle-cb {
+  accent-color: var(--olive-main);
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.addon-toggle-price {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--olive-deep);
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.summary-addon-list {
+  margin: 5px 0 2px 18px;
+  display: grid;
+  gap: 3px;
+  font-size: 0.83rem;
+  color: var(--text-body);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
 .estimate-banner {
   margin-top: 18px;
   background: linear-gradient(135deg, #f3ecda 0%, #eae0c5 100%);

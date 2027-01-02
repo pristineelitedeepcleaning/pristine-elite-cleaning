@@ -211,7 +211,7 @@
         { q: 'Are cabinet, drawer, or appliance interiors included?', a: 'No — standard kitchen cleaning covers exterior cleaning of cabinets, drawers, chimney, exhaust fan, and gas stove. Interior cleaning and dismantling are excluded.' },
         { q: 'Can we cook immediately after cleaning?', a: 'Yes — we use food-safe degreasing agents and rinse every prep surface with clean water after sanitization.' },
         { q: 'Does the service remove sticky yellow oil on tiles and cabinets?', a: 'Yes, our eco-degreasers and gentle scrub pads break down stubborn Indian cooking grease and soot safely without dulling laminate finishes.' },
-        { q: 'Can I add chimney degreasing to my kitchen cleaning?', a: 'Yes, add Chimney Degreasing (+₹499) directly inside the booking estimator.' },
+        { q: 'Can I add chimney degreasing, fridge, or store room cleaning?', a: 'Yes — select Store Room Cleaning (+₹449), Fridge Cleaning (+₹749), or Chimney Degreasing Exterior (+₹499) directly inside the booking form.' },
         { q: 'Are kitchen chemicals safe around food storage areas?', a: 'Yes — we cover food items, use low-odor biodegradable solutions, and perform a clean water wipe-down on all counters.' },
         { q: 'What is the rate difference for a bungalow kitchen?', a: 'Apartment kitchen cleaning is ₹2,549 and larger bungalow/villa kitchen cleaning is ₹3,049.' },
       ],
@@ -324,7 +324,7 @@
       ],
       faqs: [
         { q: 'How long does the sofa take to dry?', a: 'Usually 3–4 hours under normal ceiling fan airflow because our extraction machine pulls back excess moisture after cleaning.' },
-        { q: 'Can I add extra single seats or cushions?', a: 'Yes! Use the "Extra Single Sofa Seat (+₹249)" add-on right inside the booking estimator.' },
+        { q: 'Can I add extra single seats or cushions?', a: 'Yes! Additional seats can be added at ₹200 per seat — just mention your exact seat count when confirming with our team or use the + / − seat counter in Home/Office add-ons.' },
         { q: 'Do you do leather sofa polishing or restoration?', a: 'No — we inspect the fabric before cleaning and focus on upholstery deep wet extraction. Leather sofa polishing and restoration are not included.' },
         { q: 'Will common dirt and surface stains come out?', a: 'Yes — suitable upholstery solution and extraction remove common dirt and surface stains. However, severe ink, paint, and dye stains cannot be guaranteed for permanent removal.' },
         { q: 'Are removable cushions included?', a: 'Yes — cleaning of removable cushions (where suitable) is included along with seats, backrests, armrests, and side panels.' },
@@ -574,13 +574,37 @@
       ],
     },
 
+    // Legacy summary list for /pricing footnote & llms-full.txt (mirrors serviceAddons below)
     addons: [
-      { label: 'Chimney Degreasing', price: 499 },
-      { label: 'Balcony Pressure Wash', price: 399 },
-      { label: 'Carpet / Rug Shampoo', price: 599 },
-      { label: 'Extra Single Sofa Seat', price: 249 },
-      { label: 'Steam Disinfection', price: 349 },
+      { label: 'Sofa Cleaning (per seat)', price: 200 },
+      { label: 'Office Chair Cleaning (per chair)', price: 149 },
+      { label: 'Carpet — Small (up to 40 sq.ft)', price: 699 },
+      { label: 'Carpet — Medium (40–100 sq.ft)', price: 1299 },
+      { label: 'Carpet — Large (100–250 sq.ft)', price: 2499 },
+      { label: 'Fridge Cleaning', price: 749 },
+      { label: 'Store Room Cleaning', price: 449 },
+      { label: 'Chimney Degreasing (Exterior)', price: 499 },
     ],
+
+    // Service-specific Booking Add-ons with live + / − counters & itemized summaries
+    serviceAddons: {
+      'home-deep-cleaning': [
+        { id: 'home-sofa', label: 'Sofa Cleaning', type: 'counter', unitPrice: 200, unit: 'seat', unitPlural: 'seats', min: 0, max: 30, note: 'Per seat shampooing & extraction', includedInPackage: 'Elite Package' },
+        { id: 'home-carpet-sm', label: 'Carpet — Small (up to 40 sq.ft)', type: 'counter', unitPrice: 699, unit: 'carpet', unitPlural: 'carpets', min: 0, max: 15, note: 'Dry vacuum + deep clean' },
+        { id: 'home-carpet-md', label: 'Carpet — Medium (40–100 sq.ft)', type: 'counter', unitPrice: 1299, unit: 'carpet', unitPlural: 'carpets', min: 0, max: 15, note: 'Extraction finish' },
+        { id: 'home-carpet-lg', label: 'Carpet — Large (100–250 sq.ft)', type: 'counter', unitPrice: 2499, unit: 'carpet', unitPlural: 'carpets', min: 0, max: 10, note: 'Machine brush + extract' },
+        { id: 'home-fridge', label: 'Fridge Cleaning', type: 'toggle', price: 749, note: 'Interior & exterior deep clean' },
+      ],
+      'office-commercial-cleaning': [
+        { id: 'office-sofa', label: 'Sofa Cleaning', type: 'counter', unitPrice: 200, unit: 'seat', unitPlural: 'seats', min: 0, max: 50, note: 'Per seat shampooing & extraction' },
+        { id: 'office-chair', label: 'Office Chair Cleaning', type: 'counter', unitPrice: 149, unit: 'chair', unitPlural: 'chairs', min: 0, max: 100, note: 'Per chair deep fabric clean' },
+      ],
+      'kitchen-cleaning': [
+        { id: 'kitchen-store', label: 'Store Room Cleaning', type: 'toggle', price: 449, note: 'Accessible shelves & floor clean' },
+        { id: 'kitchen-fridge', label: 'Fridge Cleaning', type: 'toggle', price: 749, note: 'Interior & exterior deep clean' },
+        { id: 'kitchen-chimney', label: 'Chimney Degreasing (Exterior)', type: 'toggle', price: 499, note: 'Oil & grease exterior finish' },
+      ],
+    },
 
     testimonials: [
       {

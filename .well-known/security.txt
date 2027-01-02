@@ -1,0 +1,5 @@
+Contact: mailto:pristineelitedeepcleaning@gmail.com
+Contact: tel:+919724724011
+Preferred-Languages: en, hi, gu
+Canonical: https://pristineelitecleaning.in/.well-known/security.txt
+Expires: 2028-12-31T23:59:59.000Z

@@ -310,17 +310,14 @@
   const bookingModal = document.getElementById('bookingModal');
   const bookingModalBody = document.getElementById('bookingModalBody');
 
+  const SERVICE_ADDONS = DATA.serviceAddons || {};
+
+  const getAddonsForService = (service) =>
+    (service && Array.isArray(SERVICE_ADDONS[service.slug])) ? SERVICE_ADDONS[service.slug] : [];
+
   const getBookingFormHTML = () => {
     const serviceOptions = SERVICES.map(
       (s) => `<option value="${escapeHTML(s.name)}">${escapeHTML(s.name)} (from ${escapeHTML(s.priceFrom)})</option>`
-    ).join('');
-    const addonHTML = ADDONS.map(
-      (a) => `
-        <label class="addon-chip">
-          <input type="checkbox" name="addons" value="${escapeHTML(a.label)}" data-price="${a.price}" />
-          <span>${escapeHTML(a.label)} (+${formatINR(a.price)})</span>
-        </label>
-      `
     ).join('');
 
     return `
@@ -353,9 +350,9 @@
             <label for="bPhone">Mobile Number (10-digit) <span class="req-star">*</span></label>
             <input id="bPhone" name="phone" type="tel" inputmode="numeric" maxlength="14" placeholder="e.g. 98765 XXXXX" required autocomplete="tel" />
           </div>
-          <div class="form-group full">
-            <label>Optional Add-ons <span class="opt-tag">(Optional)</span></label>
-            <div class="addon-chips" id="bookingAddons">${addonHTML}</div>
+          <div class="form-group full" id="bookingAddonsGroup" hidden>
+            <label>Optional Add-ons <span class="opt-tag">(Use + / &minus; to select quantity)</span></label>
+            <div class="addon-qty-list" id="bookingAddons"></div>
           </div>
           <div class="form-group">
             <label for="bName">Full Name <span class="req-star">*</span></label>
@@ -383,6 +380,57 @@
         </div>
       </form>
     `;
+  };
+
+  const renderBookingAddons = (serviceName, variantLabel) => {
+    const group = document.getElementById('bookingAddonsGroup');
+    const container = document.getElementById('bookingAddons');
+    if (!group || !container) return;
+
+    const service = getServiceByName(serviceName);
+    const items = getAddonsForService(service);
+    if (!items.length) {
+      group.hidden = true;
+      container.innerHTML = '';
+      return;
+    }
+
+    group.hidden = false;
+    container.innerHTML = items.map((a) => {
+      const isIncluded = Boolean(a.includedInPackage && variantLabel && variantLabel.includes(a.includedInPackage));
+      if (a.type === 'counter') {
+        return `
+        <div class="addon-qty-row${isIncluded ? ' is-included' : ''}" data-addon-id="${escapeHTML(a.id)}" data-addon-type="counter" data-label="${escapeHTML(a.label)}" data-unit-price="${a.unitPrice}" data-unit="${escapeHTML(a.unit)}" data-unit-plural="${escapeHTML(a.unitPlural || `${a.unit}s`)}" data-min="${a.min ?? 0}" data-max="${a.max ?? 50}">
+          <div class="addon-qty-info">
+            <div class="addon-qty-title">${escapeHTML(a.label)}</div>
+            <div class="addon-qty-meta">${isIncluded
+              ? `<span class="addon-included-tag">&#10003; Included in ${escapeHTML(a.includedInPackage)}</span>`
+              : `${formatINR(a.unitPrice)} / ${escapeHTML(a.unit)}${a.note ? ` &middot; ${escapeHTML(a.note)}` : ''}`}</div>
+          </div>
+          ${isIncluded
+            ? `<span class="addon-included-pill">Included</span>`
+            : `<div class="addon-qty-controls">
+                <span class="addon-row-subtotal" data-row-subtotal hidden></span>
+                <div class="qty-stepper" role="group" aria-label="${escapeHTML(a.label)} quantity">
+                  <button type="button" class="qty-btn" data-qty-step="-1" aria-label="Decrease ${escapeHTML(a.label)}" disabled>&minus;</button>
+                  <input type="text" class="qty-val" value="0" readonly inputmode="numeric" aria-label="${escapeHTML(a.label)} count" />
+                  <button type="button" class="qty-btn" data-qty-step="1" aria-label="Increase ${escapeHTML(a.label)}">+</button>
+                </div>
+              </div>`}
+        </div>`;
+      }
+      return `
+      <label class="addon-qty-row addon-toggle-row" data-addon-id="${escapeHTML(a.id)}" data-addon-type="toggle" data-label="${escapeHTML(a.label)}" data-price="${a.price}">
+        <div class="addon-toggle-left">
+          <input type="checkbox" class="addon-toggle-cb" />
+          <div class="addon-qty-info">
+            <div class="addon-qty-title">${escapeHTML(a.label)}</div>
+            ${a.note ? `<div class="addon-qty-meta">${escapeHTML(a.note)}</div>` : ''}
+          </div>
+        </div>
+        <span class="addon-toggle-price">+${formatINR(a.price)}</span>
+      </label>`;
+    }).join('');
   };
 
   const populateVariants = (serviceName, preferredVariantLabel) => {
@@ -422,25 +470,83 @@
     const variantLabel = document.getElementById('bVariant')?.value || '';
     const service = getServiceByName(serviceName);
     const variant = service.variants.find((v) => v.label === variantLabel) || service.variants[0];
-    const addons = Array.from(document.querySelectorAll('#bookingAddons input[type="checkbox"]:checked')).map((cb) => ({
-      label: cb.value,
-      price: Number(cb.dataset.price || 0),
-    }));
-    const addonTotal = addons.reduce((sum, a) => sum + a.price, 0);
+
+    const addons = [];
+    document.querySelectorAll('#bookingAddons [data-addon-type="counter"]').forEach((row) => {
+      if (row.classList.contains('is-included')) return;
+      const qty = Number(row.querySelector('.qty-val')?.value || 0);
+      if (qty <= 0) return;
+      const unitPrice = Number(row.dataset.unitPrice || 0);
+      const unitWord = qty === 1 ? row.dataset.unit : row.dataset.unitPlural;
+      const subtotal = qty * unitPrice;
+      addons.push({
+        label: row.dataset.label,
+        qty,
+        unitPrice,
+        subtotal,
+        summary: `${row.dataset.label}: ${qty} ${unitWord} × ${formatINR(unitPrice)} = ${formatINR(subtotal)}`,
+      });
+    });
+
+    document.querySelectorAll('#bookingAddons [data-addon-type="toggle"]').forEach((row) => {
+      const cb = row.querySelector('.addon-toggle-cb');
+      if (!cb?.checked) return;
+      const price = Number(row.dataset.price || 0);
+      addons.push({
+        label: row.dataset.label,
+        qty: 1,
+        unitPrice: price,
+        subtotal: price,
+        summary: `${row.dataset.label}: ${formatINR(price)}`,
+      });
+    });
+
+    const addonTotal = addons.reduce((sum, a) => sum + a.subtotal, 0);
+    const baseText = variant.price === null ? 'Contact for Quote' : formatINR(variant.price);
 
     if (variant.price === null) {
       return {
-        text: addonTotal > 0 ? `Contact + ${formatINR(addonTotal)}` : 'Contact for Quote',
-        addons: addons.map((a) => a.label),
+        basePrice: null,
+        baseText,
+        addonTotal,
+        text: addonTotal > 0 ? `Custom Quote + ${formatINR(addonTotal)}` : 'Contact for Quote',
+        addons: addons.map((a) => a.summary),
+        addonItems: addons,
       };
     }
     return {
+      basePrice: variant.price,
+      baseText,
+      addonTotal,
       text: formatINR(variant.price + addonTotal),
-      addons: addons.map((a) => a.label),
+      addons: addons.map((a) => a.summary),
+      addonItems: addons,
     };
   };
 
+  const syncAddonRowSubtotals = () => {
+    document.querySelectorAll('#bookingAddons [data-addon-type="counter"]').forEach((row) => {
+      const qtyInput = row.querySelector('.qty-val');
+      const subEl = row.querySelector('[data-row-subtotal]');
+      const decBtn = row.querySelector('[data-qty-step="-1"]');
+      const incBtn = row.querySelector('[data-qty-step="1"]');
+      if (!qtyInput) return;
+      const qty = Number(qtyInput.value || 0);
+      const min = Number(row.dataset.min || 0);
+      const max = Number(row.dataset.max || 50);
+      const unitPrice = Number(row.dataset.unitPrice || 0);
+      row.classList.toggle('has-qty', qty > 0);
+      if (decBtn) decBtn.disabled = qty <= min;
+      if (incBtn) incBtn.disabled = qty >= max;
+      if (subEl) {
+        subEl.hidden = qty <= 0;
+        subEl.textContent = qty > 0 ? formatINR(qty * unitPrice) : '';
+      }
+    });
+  };
+
   const updateEstimateUI = () => {
+    syncAddonRowSubtotals();
     const priceEl = document.getElementById('estimatePrice');
     const noteEl = document.getElementById('estimateAddonNote');
     if (!priceEl) return;
@@ -448,7 +554,7 @@
     priceEl.textContent = est.text;
     if (noteEl) {
       noteEl.textContent = est.addons.length > 0
-        ? `Includes ${est.addons.length} add-on${est.addons.length > 1 ? 's' : ''}`
+        ? `Includes ${est.addons.length} add-on${est.addons.length > 1 ? 's' : ''} (+${formatINR(est.addonTotal)})`
         : 'Pay after inspection & satisfaction';
     }
   };
@@ -460,21 +566,61 @@
     const form = document.getElementById('bookingForm');
     const serviceEl = document.getElementById('bService');
     const variantEl = document.getElementById('bVariant');
+    const addonsEl = document.getElementById('bookingAddons');
     const errorEl = document.getElementById('bookingError');
     const submitBtn = document.getElementById('bookingSubmitBtn');
 
     if (preselectedService) serviceEl.value = preselectedService;
     populateVariants(serviceEl.value, preselectedVariant);
+    renderBookingAddons(serviceEl.value, variantEl.value);
     setMinBookingDate();
     updateEstimateUI();
 
     serviceEl.addEventListener('change', () => {
       populateVariants(serviceEl.value);
+      renderBookingAddons(serviceEl.value, variantEl.value);
       updateEstimateUI();
     });
-    variantEl.addEventListener('change', updateEstimateUI);
-    form.querySelectorAll('#bookingAddons input[type="checkbox"]').forEach((cb) => {
-      cb.addEventListener('change', updateEstimateUI);
+    variantEl.addEventListener('change', () => {
+      // Preserve any entered carpet/fridge quantities when switching BHK/package, while handling Elite Sofa inclusion
+      const prevState = {};
+      addonsEl?.querySelectorAll('[data-addon-id]').forEach((row) => {
+        if (row.dataset.addonType === 'counter') {
+          prevState[row.dataset.addonId] = Number(row.querySelector('.qty-val')?.value || 0);
+        } else if (row.dataset.addonType === 'toggle') {
+          prevState[row.dataset.addonId] = Boolean(row.querySelector('.addon-toggle-cb')?.checked);
+        }
+      });
+      renderBookingAddons(serviceEl.value, variantEl.value);
+      addonsEl?.querySelectorAll('[data-addon-id]').forEach((row) => {
+        const saved = prevState[row.dataset.addonId];
+        if (saved === undefined || row.classList.contains('is-included')) return;
+        if (row.dataset.addonType === 'counter') {
+          const inp = row.querySelector('.qty-val');
+          if (inp) inp.value = String(saved);
+        } else if (row.dataset.addonType === 'toggle') {
+          const cb = row.querySelector('.addon-toggle-cb');
+          if (cb) cb.checked = Boolean(saved);
+        }
+      });
+      updateEstimateUI();
+    });
+
+    addonsEl?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-qty-step]');
+      if (!btn) return;
+      const row = btn.closest('[data-addon-type="counter"]');
+      const inp = row?.querySelector('.qty-val');
+      if (!row || !inp) return;
+      const step = Number(btn.dataset.qtyStep || 0);
+      const min = Number(row.dataset.min || 0);
+      const max = Number(row.dataset.max || 50);
+      const next = Math.max(min, Math.min(max, Number(inp.value || 0) + step));
+      inp.value = String(next);
+      updateEstimateUI();
+    });
+    addonsEl?.addEventListener('change', (e) => {
+      if (e.target.matches('.addon-toggle-cb')) updateEstimateUI();
     });
 
     form.addEventListener('submit', async (e) => {
@@ -542,6 +688,10 @@
       let refId = `PE-${Math.floor(10000 + Math.random() * 90000)}`;
       let savedToServer = false;
 
+      const addonsEmailText = est.addons.length
+        ? est.addons.map((line) => `• ${line}`).join('\n')
+        : 'None';
+
       try {
         const useWeb3Forms = Boolean(BUSINESS.web3formsKey);
         const endpoint = useWeb3Forms
@@ -555,7 +705,9 @@
               'Reference ID': refId,
               Service: service,
               Option: property,
-              'Add-ons': est.addons.length ? est.addons.join(', ') : 'None',
+              'Base Price': est.baseText,
+              'Add-ons Breakdown': addonsEmailText,
+              'Add-ons Total': est.addonTotal > 0 ? formatINR(est.addonTotal) : '₹0',
               'Estimated Total': est.text,
               'Preferred Date': date,
               'Time Slot': slot,
@@ -564,7 +716,7 @@
               Area: area,
               'Complete Address': address,
             }
-          : { name, area, address, phone, service, property, date, slot, addons: est.addons, estimate: est.text };
+          : { name, area, address, phone, service, property, date, slot, basePrice: est.baseText, addons: est.addons, addonTotal: est.addonTotal, estimate: est.text };
 
         const res = await fetch(endpoint, {
           method: 'POST',
@@ -591,9 +743,10 @@
         `Hi ${BUSINESS.name}, I would like to confirm my booking:`,
         `Ref ID: ${refId}`,
         `Service: ${service}`,
-        `Option: ${property}`,
-        est.addons.length ? `Add-ons: ${est.addons.join(', ')}` : '',
-        `Estimate: ${est.text}`,
+        `Option: ${property} (${est.baseText})`,
+        est.addons.length ? `Add-ons:\n${est.addons.map((line) => `• ${line}`).join('\n')}` : '',
+        est.addonTotal > 0 ? `Add-ons Total: ${formatINR(est.addonTotal)}` : '',
+        `Estimated Total: ${est.text}`,
         `Date: ${date} (${slot})`,
         `Name: ${name}`,
         `Area: ${area}`,
@@ -605,6 +758,8 @@
         ref_id: refId,
         service,
         option: property,
+        addon_count: est.addons.length,
+        addon_total: est.addonTotal,
         estimate: est.text,
         area,
         page_path: window.location.pathname,
@@ -613,6 +768,10 @@
       const statusLine = savedToServer
         ? `Thank you, <strong>${escapeHTML(name)}</strong>! Your booking request is saved. Tap WhatsApp below for instant confirmation.`
         : `Thank you, <strong>${escapeHTML(name)}</strong>! Tap WhatsApp below to send this booking directly to our team.`;
+
+      const addonsSummaryHTML = est.addons.length
+        ? `<div><strong>Add-ons (+${escapeHTML(formatINR(est.addonTotal))}):</strong><ul class="summary-addon-list">${est.addons.map((line) => `<li>${escapeHTML(line)}</li>`).join('')}</ul></div>`
+        : '';
 
       bookingModalBody.innerHTML = `
         <div class="booking-success">
@@ -624,8 +783,8 @@
           <div class="booking-summary-box">
             <div><strong>Reference ID:</strong> ${escapeHTML(refId)}</div>
             <div><strong>Service:</strong> ${escapeHTML(service)}</div>
-            <div><strong>Selected Option:</strong> ${escapeHTML(property)}</div>
-            ${est.addons.length ? `<div><strong>Add-ons:</strong> ${escapeHTML(est.addons.join(', '))}</div>` : ''}
+            <div><strong>Selected Option:</strong> ${escapeHTML(property)} (${escapeHTML(est.baseText)})</div>
+            ${addonsSummaryHTML}
             <div><strong>Estimated Total:</strong> ${escapeHTML(est.text)}</div>
             <div><strong>Preferred Date:</strong> ${escapeHTML(date)}</div>
             <div><strong>Time Slot:</strong> ${escapeHTML(slot)}</div>

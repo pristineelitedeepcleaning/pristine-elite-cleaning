@@ -9,12 +9,22 @@
 - Languages Supported: English, Hindi, Gujarati
 - Payment Policy: Zero advance payment; pay only after final supervisor walkthrough (UPI, bank transfer, cash)
 
-## Optional Add-ons
-- Chimney Degreasing: ₹499
-- Balcony Pressure Wash: ₹399
-- Carpet / Rug Shampoo: ₹599
-- Extra Single Sofa Seat: ₹249
-- Steam Disinfection: ₹349
+## Optional Add-ons (by Service)
+### Home Deep Cleaning
+- Sofa Cleaning: ₹200 / seat (Included in Elite Package)
+- Carpet — Small (up to 40 sq.ft): ₹699 / carpet
+- Carpet — Medium (40–100 sq.ft): ₹1,299 / carpet
+- Carpet — Large (100–250 sq.ft): ₹2,499 / carpet
+- Fridge Cleaning: ₹749
+
+### Office & Commercial Cleaning
+- Sofa Cleaning: ₹200 / seat
+- Office Chair Cleaning: ₹149 / chair
+
+### Kitchen Deep Cleaning
+- Store Room Cleaning: ₹449
+- Fridge Cleaning: ₹749
+- Chimney Degreasing (Exterior): ₹499
 
 ## Home Deep Cleaning
 URL: https://pristineelitecleaning.in/services/home-deep-cleaning
@@ -167,8 +177,8 @@ A: Yes — we use food-safe degreasing agents and rinse every prep surface with 
 **Q: Does the service remove sticky yellow oil on tiles and cabinets?**
 A: Yes, our eco-degreasers and gentle scrub pads break down stubborn Indian cooking grease and soot safely without dulling laminate finishes.
 
-**Q: Can I add chimney degreasing to my kitchen cleaning?**
-A: Yes, add Chimney Degreasing (+₹499) directly inside the booking estimator.
+**Q: Can I add chimney degreasing, fridge, or store room cleaning?**
+A: Yes — select Store Room Cleaning (+₹449), Fridge Cleaning (+₹749), or Chimney Degreasing Exterior (+₹499) directly inside the booking form.
 
 **Q: Are kitchen chemicals safe around food storage areas?**
 A: Yes — we cover food items, use low-odor biodegradable solutions, and perform a clean water wipe-down on all counters.
@@ -289,7 +299,7 @@ Deep fabric vacuuming and professional extraction lifts trapped dust, common dir
 A: Usually 3–4 hours under normal ceiling fan airflow because our extraction machine pulls back excess moisture after cleaning.
 
 **Q: Can I add extra single seats or cushions?**
-A: Yes! Use the "Extra Single Sofa Seat (+₹249)" add-on right inside the booking estimator.
+A: Yes! Additional seats can be added at ₹200 per seat — just mention your exact seat count when confirming with our team or use the + / − seat counter in Home/Office add-ons.
 
 **Q: Do you do leather sofa polishing or restoration?**
 A: No — we inspect the fabric before cleaning and focus on upholstery deep wet extraction. Leather sofa polishing and restoration are not included.

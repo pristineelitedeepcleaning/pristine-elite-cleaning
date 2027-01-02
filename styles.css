@@ -3088,7 +3088,7 @@ a {
 
 .form-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
 
@@ -3096,6 +3096,7 @@ a {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 }
 
 .form-group.full {
@@ -3145,6 +3146,9 @@ a {
 .form-group input,
 .form-group select,
 .form-group textarea {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   background-color: #ffffff;
   border: 1px solid rgba(89, 96, 59, 0.25);
   border-radius: var(--radius-sm);
@@ -3295,6 +3299,7 @@ a {
 .qty-stepper {
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
   border: 1.5px solid var(--olive-main);
   border-radius: var(--radius-pill);
   overflow: hidden;
@@ -3302,12 +3307,13 @@ a {
 }
 
 .qty-btn {
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 32px;
   border: none;
+  padding: 0;
   background: transparent;
   color: var(--olive-deep);
-  font-size: 1.05rem;
+  font-size: 1.15rem;
   font-weight: 800;
   line-height: 1;
   cursor: pointer;
@@ -3328,18 +3334,27 @@ a {
 }
 
 .qty-val {
-  width: 30px;
-  height: 30px;
-  border: none;
-  background: transparent;
-  text-align: center;
+  min-width: 34px;
+  height: 32px;
+  padding: 0 6px;
+  border-left: 1px solid rgba(89, 96, 59, 0.16);
+  border-right: 1px solid rgba(89, 96, 59, 0.16);
+  background-color: #faf6ec;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-family: var(--font-sans);
-  font-size: 0.86rem;
-  font-weight: 700;
+  font-size: 0.92rem;
+  font-weight: 800;
   color: var(--text-heading);
   font-variant-numeric: tabular-nums lining-nums;
-  padding: 0;
-  pointer-events: none;
+  user-select: none;
+}
+
+.addon-qty-row.has-qty .qty-val {
+  background-color: var(--olive-main);
+  color: var(--cream-base);
+  border-color: var(--olive-main);
 }
 
 .addon-toggle-row {
@@ -3866,6 +3881,7 @@ a {
   max-width: 580px;
   max-height: 92vh;
   overflow-y: auto;
+  overflow-x: hidden;
   background-color: var(--cream-base);
   border-radius: var(--radius-lg);
   border: 1px solid rgba(89, 96, 59, 0.25);

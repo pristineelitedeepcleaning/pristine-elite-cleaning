@@ -413,7 +413,7 @@
                 <span class="addon-row-subtotal" data-row-subtotal hidden></span>
                 <div class="qty-stepper" role="group" aria-label="${escapeHTML(a.label)} quantity">
                   <button type="button" class="qty-btn" data-qty-step="-1" aria-label="Decrease ${escapeHTML(a.label)}" disabled>&minus;</button>
-                  <input type="text" class="qty-val" value="0" readonly inputmode="numeric" aria-label="${escapeHTML(a.label)} count" />
+                  <span class="qty-val" data-qty-val aria-live="polite" aria-label="${escapeHTML(a.label)} count">0</span>
                   <button type="button" class="qty-btn" data-qty-step="1" aria-label="Increase ${escapeHTML(a.label)}">+</button>
                 </div>
               </div>`}
@@ -474,7 +474,7 @@
     const addons = [];
     document.querySelectorAll('#bookingAddons [data-addon-type="counter"]').forEach((row) => {
       if (row.classList.contains('is-included')) return;
-      const qty = Number(row.querySelector('.qty-val')?.value || 0);
+      const qty = Number(row.querySelector('[data-qty-val]')?.textContent || 0);
       if (qty <= 0) return;
       const unitPrice = Number(row.dataset.unitPrice || 0);
       const unitWord = qty === 1 ? row.dataset.unit : row.dataset.unitPlural;
@@ -526,12 +526,12 @@
 
   const syncAddonRowSubtotals = () => {
     document.querySelectorAll('#bookingAddons [data-addon-type="counter"]').forEach((row) => {
-      const qtyInput = row.querySelector('.qty-val');
+      const qtyEl = row.querySelector('[data-qty-val]');
       const subEl = row.querySelector('[data-row-subtotal]');
       const decBtn = row.querySelector('[data-qty-step="-1"]');
       const incBtn = row.querySelector('[data-qty-step="1"]');
-      if (!qtyInput) return;
-      const qty = Number(qtyInput.value || 0);
+      if (!qtyEl) return;
+      const qty = Number(qtyEl.textContent || 0);
       const min = Number(row.dataset.min || 0);
       const max = Number(row.dataset.max || 50);
       const unitPrice = Number(row.dataset.unitPrice || 0);
@@ -586,7 +586,7 @@
       const prevState = {};
       addonsEl?.querySelectorAll('[data-addon-id]').forEach((row) => {
         if (row.dataset.addonType === 'counter') {
-          prevState[row.dataset.addonId] = Number(row.querySelector('.qty-val')?.value || 0);
+          prevState[row.dataset.addonId] = Number(row.querySelector('[data-qty-val]')?.textContent || 0);
         } else if (row.dataset.addonType === 'toggle') {
           prevState[row.dataset.addonId] = Boolean(row.querySelector('.addon-toggle-cb')?.checked);
         }
@@ -596,8 +596,8 @@
         const saved = prevState[row.dataset.addonId];
         if (saved === undefined || row.classList.contains('is-included')) return;
         if (row.dataset.addonType === 'counter') {
-          const inp = row.querySelector('.qty-val');
-          if (inp) inp.value = String(saved);
+          const valEl = row.querySelector('[data-qty-val]');
+          if (valEl) valEl.textContent = String(saved);
         } else if (row.dataset.addonType === 'toggle') {
           const cb = row.querySelector('.addon-toggle-cb');
           if (cb) cb.checked = Boolean(saved);
@@ -610,13 +610,13 @@
       const btn = e.target.closest('[data-qty-step]');
       if (!btn) return;
       const row = btn.closest('[data-addon-type="counter"]');
-      const inp = row?.querySelector('.qty-val');
-      if (!row || !inp) return;
+      const valEl = row?.querySelector('[data-qty-val]');
+      if (!row || !valEl) return;
       const step = Number(btn.dataset.qtyStep || 0);
       const min = Number(row.dataset.min || 0);
       const max = Number(row.dataset.max || 50);
-      const next = Math.max(min, Math.min(max, Number(inp.value || 0) + step));
-      inp.value = String(next);
+      const next = Math.max(min, Math.min(max, Number(valEl.textContent || 0) + step));
+      valEl.textContent = String(next);
       updateEstimateUI();
     });
     addonsEl?.addEventListener('change', (e) => {
